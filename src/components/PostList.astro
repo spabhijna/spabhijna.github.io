@@ -9,8 +9,8 @@ interface Props {
 }
 const { limit = 5, archive = false } = Astro.props;
 
-// Data: src/lib/posts.ts (placeholders now; Medium feed from Phase 5)
-const all = getPosts();
+// Data: Medium feed via src/lib/posts.ts (cached in src/data/medium.json)
+const all = await getPosts();
 const groups = archive
   ? groupByYear(all)
   : [{ year: null, posts: all.slice(0, limit) }];

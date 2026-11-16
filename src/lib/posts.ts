@@ -1,7 +1,9 @@
+import { getMediumPosts } from './medium';
+
 /**
- * Post data for the homepage Writing section and /writing.
- * PHASE 5 replaces getPosts() with the cached Medium feed (src/data/medium.json).
- * Until then it returns obviously fake placeholders.
+ * Post data for the homepage, About page and /writing.
+ * Comes from the Medium feed (cached in src/data/medium.json). If there is no
+ * feed and no cache yet, obviously fake placeholders are shown instead.
  */
 export interface Post {
   title: string;
@@ -10,7 +12,9 @@ export interface Post {
   date: string;
 }
 
-export function getPosts(): Post[] {
+export async function getPosts(): Promise<Post[]> {
+  const posts = await getMediumPosts();
+  if (posts.length > 0) return posts;
   return Array.from({ length: 7 }, (_, i) => ({
     title: `[Post title ${i + 1}]`,
     url: '#',

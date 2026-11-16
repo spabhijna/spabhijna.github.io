@@ -1,0 +1,61 @@
+name: Build and deploy
+
+on:
+  # Every push to main
+  push:
+    branches: [main]
+  # Daily at 06:00 UTC, so new Medium posts appear without a manual push
+  schedule:
+    - cron: '0 6 * * *'
+  # "Run workflow" button in the Actions tab
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # lets the job save the refreshed Medium cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Fetches the Medium feed at build time. If Medium fails, the build
+      # falls back to the cached src/data/medium.json and still succeeds.
+      - run: npm run build
+
+      # Keep the cache in the repo fresh. A push made with GITHUB_TOKEN does
+      # not start another workflow run, so this cannot loop.
+      - name: Save refreshed Medium cache
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/medium.json
+          git diff --cached --quiet || (git commit -m "chore: update Medium cache" && git push)
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
