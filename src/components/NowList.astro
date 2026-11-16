@@ -1,0 +1,29 @@
+---
+import { getEntry, render } from 'astro:content';
+
+// Content: src/content/now.md (`updated` in the frontmatter, bullets in the body)
+const entry = await getEntry('pages', 'now');
+if (!entry) throw new Error('Missing src/content/now.md');
+const { Content } = await render(entry);
+---
+
+<section id="now" aria-labelledby="now-title">
+  <div class="section-head">
+    <h2 class="section-title" id="now-title">Now</h2>
+    {entry.data.updated && <span class="section-meta">updated {entry.data.updated}</span>}
+  </div>
+  <div class="now"><Content /></div>
+</section>
+
+<style>
+  .now :global(ul) {
+    margin: 0;
+    padding-left: 1.25em;
+  }
+  .now :global(li + li) {
+    margin-top: 6px;
+  }
+  .now :global(li::marker) {
+    color: var(--muted);
+  }
+</style>

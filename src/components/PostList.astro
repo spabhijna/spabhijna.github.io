@@ -1,0 +1,52 @@
+---
+import { getPosts, formatDate } from '../lib/posts';
+
+interface Props {
+  limit?: number;
+}
+const { limit = 5 } = Astro.props;
+
+// Data: src/lib/posts.ts (placeholders now; Medium feed from Phase 5)
+const posts = getPosts().slice(0, limit);
+---
+
+<section id="writing" aria-labelledby="writing-title">
+  <h2 class="section-title" id="writing-title">Writing</h2>
+  <ul class="plain-list rows">
+    {
+      posts.map((post) => (
+        <li class="row">
+          <span class="date mono">{formatDate(post.date)}</span>
+          <a class="tap-link" href={post.url}>{post.title}</a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="more"><a class="tap-link" href="/writing/">All posts</a></p>
+</section>
+
+<style>
+  .row {
+    display: flex;
+    flex-direction: column;
+    padding-block: 4px;
+  }
+  .date {
+    font-size: var(--text-small);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .more {
+    margin-top: 8px;
+  }
+  @media (min-width: 640px) {
+    .row {
+      flex-direction: row;
+      align-items: baseline;
+      padding-block: 0;
+    }
+    .date {
+      flex: 0 0 120px;
+    }
+  }
+</style>

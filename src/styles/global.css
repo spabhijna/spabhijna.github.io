@@ -261,3 +261,38 @@ button:focus-visible {
     transition: color 0.12s ease;
   }
 }
+
+/* ---------- Homepage helpers ---------- */
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+/* Heading row with an optional small label on the right. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.section-head .section-title {
+  margin: 0;
+}
+.section-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* A link that is at least 44px tall, for lists of links. */
+.tap-link {
+  display: inline-block;
+  padding-block: 8px;
+}
+
+/* Plain list reset. */
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

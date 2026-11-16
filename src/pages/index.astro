@@ -1,9 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Intro from '../components/Intro.astro';
+import NowList from '../components/NowList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import ResearchList from '../components/ResearchList.astro';
+import PostList from '../components/PostList.astro';
 import { SITE } from '../config';
 ---
 
 <BaseLayout>
   <h1 class="visually-hidden">{SITE.name}</h1>
-  <p class="placeholder">[Homepage sections arrive in Phase 2]</p>
+  <Intro />
+  <NowList />
+  <ProjectList />
+  <ResearchList />
+  <PostList limit={5} />
 </BaseLayout>

@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import { SOCIALS } from '../config';
+
+// Content: src/content/projects/*.md (only entries with `featured: true`)
+const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<section id="projects" aria-labelledby="projects-title">
+  <h2 class="section-title" id="projects-title">Selected projects</h2>
+  <ul class="plain-list items">
+    {
+      projects.map((p) => (
+        <li>
+          <a class="tap-link name" href={`/projects/${p.id}/`}>{p.data.title}</a>
+          <p class="summary">{p.data.summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="more"><a class="tap-link" href={SOCIALS.github.href}>More on GitHub</a></p>
+</section>
+
+<style>
+  .items li + li {
+    margin-top: 8px;
+  }
+  .name {
+    font-weight: 500;
+  }
+  .summary {
+    /* Pull the description up into the link's tap padding. */
+    margin: -6px 0 0;
+    color: var(--muted);
+  }
+  .more {
+    margin-top: 12px;
+  }
+</style>
