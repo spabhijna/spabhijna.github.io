@@ -1,28 +1,39 @@
 ---
-import { getPosts, formatDate } from '../lib/posts';
+import { getPosts, formatDate, groupByYear } from '../lib/posts';
 
 interface Props {
+  /** Homepage mode: how many recent posts to show. */
   limit?: number;
+  /** Archive mode (/writing): all posts, grouped by year, no heading or "All posts" link. */
+  archive?: boolean;
 }
-const { limit = 5 } = Astro.props;
+const { limit = 5, archive = false } = Astro.props;
 
 // Data: src/lib/posts.ts (placeholders now; Medium feed from Phase 5)
-const posts = getPosts().slice(0, limit);
+const all = getPosts();
+const groups = archive
+  ? groupByYear(all)
+  : [{ year: null, posts: all.slice(0, limit) }];
 ---
 
-<section id="writing" aria-labelledby="writing-title">
-  <h2 class="section-title" id="writing-title">Writing</h2>
-  <ul class="plain-list rows">
-    {
-      posts.map((post) => (
-        <li class="row">
-          <span class="date mono">{formatDate(post.date)}</span>
-          <a class="tap-link" href={post.url}>{post.title}</a>
-        </li>
-      ))
-    }
-  </ul>
-  <p class="more"><a class="tap-link" href="/writing/">All posts</a></p>
+<section id="writing" aria-label="Writing">
+  {!archive && <h2 class="section-title">Writing</h2>}
+  {
+    groups.map((group) => (
+      <div class="group">
+        {group.year && <h2 class="section-title year">{group.year}</h2>}
+        <ul class="plain-list rows">
+          {group.posts.map((post) => (
+            <li class="row">
+              <span class="date mono">{formatDate(post.date)}</span>
+              <a class="tap-link" href={post.url}>{post.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+  {!archive && <p class="more"><a class="tap-link" href="/writing/">All posts</a></p>}
 </section>
 
 <style>
@@ -35,6 +46,12 @@ const posts = getPosts().slice(0, limit);
     font-size: var(--text-small);
     color: var(--muted);
     line-height: 1.4;
+  }
+  .group + .group {
+    margin-top: 40px;
+  }
+  .year {
+    margin-bottom: 8px;
   }
   .more {
     margin-top: 8px;

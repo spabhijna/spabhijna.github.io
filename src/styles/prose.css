@@ -17,6 +17,11 @@
   font-size: var(--text-body);
   font-weight: 600;
 }
+/* No extra gap when the body opens with a heading (e.g. /about). */
+.prose > h2:first-child,
+.prose > h3:first-child {
+  margin-top: 0;
+}
 .prose h2 + *,
 .prose h3 + * {
   margin-top: 12px;

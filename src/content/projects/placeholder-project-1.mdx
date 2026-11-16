@@ -1,12 +1,12 @@
 ---
-title: "[Project name 1]"
-summary: "[One-line summary of project 1]"
-year: "[Year]"
-stack: ["[Tech]", "[Tech]", "[Tech]"]
+title: "AutoAnalyst"
+summary: "A self-correcting data analysis agent that plans, writes code, runs it in a sandbox, and critiques its own results before reporting."
+year: "2026"
+stack: ["Python", "Groq", "Gemini", "OpenRouter", "Pytest"]
 links:
-  - label: "[Source]"
+  - label: "Source"
     url: "#"
-  - label: "[Demo]"
+  - label: "Demo"
     url: "#"
 order: 1
 featured: true
@@ -14,29 +14,28 @@ featured: true
 
 ## The problem
 
-[Describe the problem this project solves.]
+When an LLM writes analysis code, the dangerous failure is not a crash. It is code that runs cleanly and returns a wrong answer. A single agent that grades its own work tends to miss these silent errors, and relying on one API provider means one outage stops the whole pipeline.
 
 ## How it works
 
-[Explain how it works.]
+Every task goes through a five-step loop. A hybrid design handles deterministic operations through a CapabilityRegistry and uses two LLMs, Llama 3.3 70B and gpt-oss-120b, for self-critique. An ExecutionGraph schedules tasks by their dependencies, and an ArtifactStore tracks where every intermediate result came from. Generated code runs in an isolated sandbox, and the LLM client fails over to Gemini when Groq or OpenRouter is down. [Say which model writes the code and which one critiques it.]
 
-<Diagram steps={["[Input]", "[Step]", "[Output]"]} caption="[Diagram caption]" />
+<Diagram steps={["Plan", "Code-gen", "Execute", "Observe", "Critique"]} caption="A rejected result sends feedback back to Plan." />
 
-```js
-// [Your code goes here]
-const placeholder = "[replace me]";
+```python
+# [Paste a short snippet of your own code here, for example the critique prompt or the loop]
 ```
 
 ## How I tested it
 
-[Describe how you tested it.]
+I built a synthetic data generator that injects controlled corruptions into datasets, simulating real-world data problems, so I knew in advance which errors the agent should catch. I also tested provider failover during Groq and OpenRouter outages. [Add how many datasets and injected errors you used.]
 
 <MetricRow>
-  <Metric value="[00%]" label="[What this number measures]" />
-  <Metric value="[00 ms]" label="[What this number measures]" />
-  <Metric value="[000]" label="[What this number measures]" />
+  <Metric value="78%" label="of logical analytical errors caught by the critique step in testing" />
+  <Metric value="2" label="different LLMs used for self-critique" />
+  <Metric value="5" label="stages in the execution loop" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[Describe what went wrong and what you would do differently.]
+[What kinds of errors were in the 22% the critique missed? What failed early, and how did you fix it? What would you build next?]

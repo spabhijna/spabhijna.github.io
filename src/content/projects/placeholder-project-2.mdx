@@ -1,12 +1,12 @@
 ---
-title: "[Project name 2]"
-summary: "[One-line summary of project 2]"
+title: "Pre-Visit Voice Intake Agent"
+summary: "A real-time voice agent that interviews a patient before the doctor sees them and turns the conversation into a structured summary."
 year: "[Year]"
-stack: ["[Tech]", "[Tech]", "[Tech]"]
+stack: ["Python", "FastAPI", "WebSockets", "Pydantic", "Gemini", "Groq", "Deepgram", "Sarvam AI"]
 links:
-  - label: "[Source]"
+  - label: "Source"
     url: "#"
-  - label: "[Demo]"
+  - label: "Demo"
     url: "#"
 order: 2
 featured: true
@@ -14,29 +14,28 @@ featured: true
 
 ## The problem
 
-[Describe the problem this project solves.]
+A clinic visit starts with the same intake questions every time. A voice agent can ask them before the doctor sees the patient, but only if it feels like a conversation: it has to reply quickly, cope with interruptions, work in more than one language, and end with a structured result a doctor can trust.
 
 ## How it works
 
-[Explain how it works.]
+Audio streams in both directions over a WebSocket built with FastAPI. Each patient turn passes through a state-machine engine whose steps are entity extraction, context management, validation, reasoning and response generation. Gemini and Groq return structured JSON, and Pydantic validates it and manages the conversation state, so fragmented conversation turns become a structured, physician-ready summary. A concurrent audio pipeline uses Deepgram for speech-to-text and Sarvam AI for multilingual speech output, and it handles patient interruptions.
 
-<Diagram steps={["[Input]", "[Step]", "[Output]"]} caption="[Diagram caption]" />
+<Diagram steps={["Patient speech", "Speech-to-text", "Extract and validate", "Reason and reply", "Text-to-speech"]} caption="Audio streams both ways over a WebSocket." />
 
-```js
-// [Your code goes here]
-const placeholder = "[replace me]";
+```python
+# [Paste a short snippet of your own code here, for example a Pydantic model or one state-machine step]
 ```
 
 ## How I tested it
 
-[Describe how you tested it.]
+I measured the time from the patient finishing a sentence to the agent starting its reply, and I scored how accurately the agent extracted key information from unstructured speech. [Add how many test conversations you used and who labelled the ground truth.]
 
 <MetricRow>
-  <Metric value="[00%]" label="[What this number measures]" />
-  <Metric value="[00 ms]" label="[What this number measures]" />
-  <Metric value="[000]" label="[What this number measures]" />
+  <Metric value="700 to 900 ms" label="voice-to-response latency" />
+  <Metric value="95%+" label="F1 score extracting key information from unstructured speech" />
+  <Metric value="5" label="steps the state machine runs on every patient turn" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[Describe what went wrong and what you would do differently.]
+[What happened when patients interrupted or went off topic? What was hardest about multilingual speech? What would need to happen before this could be used in a real clinic?]

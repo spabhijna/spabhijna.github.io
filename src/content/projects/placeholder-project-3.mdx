@@ -1,12 +1,12 @@
 ---
-title: "[Project name 3]"
-summary: "[One-line summary of project 3]"
+title: "Customer Feedback Analysis System"
+summary: "An end-to-end platform that ingests customer reviews from several sources, classifies sentiment, flags urgent issues, and detects shifts in trends."
 year: "[Year]"
-stack: ["[Tech]", "[Tech]", "[Tech]"]
+stack: ["Python", "FastAPI", "Streamlit", "DistilBERT", "BART", "Llama 3.3", "Plotly", "Pandas"]
 links:
-  - label: "[Source]"
+  - label: "Source"
     url: "#"
-  - label: "[Demo]"
+  - label: "Demo"
     url: "#"
 order: 3
 featured: true
@@ -14,29 +14,28 @@ featured: true
 
 ## The problem
 
-[Describe the problem this project solves.]
+Companies collect feedback from many places at once: spreadsheets, email, app store reviews. Reading it by hand does not scale, duplicates distort the counts, and a sudden rise in complaints is easy to miss until it has already done damage.
 
 ## How it works
 
-[Explain how it works.]
+A fault-tolerant ingestion layer takes in CSV uploads, email polling and app-store data and removes duplicates automatically. An NLP pipeline built from DistilBERT, BART and Llama 3.3 classifies sentiment and detects priority issues. [Say what each model does.] Trend and anomaly detection uses Z-score analysis and exponential rolling averages to catch sentiment shifts, and a FastAPI and Streamlit app shows everything in an interactive Plotly dashboard with automated reports.
 
-<Diagram steps={["[Input]", "[Step]", "[Output]"]} caption="[Diagram caption]" />
+<Diagram steps={["CSV, email, app store", "Deduplicate", "Classify", "Detect anomalies", "Dashboard and report"]} caption="Reviews flow from ingestion to a dashboard." />
 
-```js
-// [Your code goes here]
-const placeholder = "[replace me]";
+```python
+# [Paste a short snippet of your own code here, for example the anomaly detection or the dedup logic]
 ```
 
 ## How I tested it
 
-[Describe how you tested it.]
+I measured sentiment accuracy against a labelled validation subset, and I counted how many redundant records the deduplication step removed. [Add how many reviews were in the labelled set and who labelled them.]
 
 <MetricRow>
-  <Metric value="[00%]" label="[What this number measures]" />
-  <Metric value="[00 ms]" label="[What this number measures]" />
-  <Metric value="[000]" label="[What this number measures]" />
+  <Metric value="5,000+" label="customer reviews processed from multiple sources" />
+  <Metric value="~94%" label="sentiment classification accuracy on a labelled validation subset" />
+  <Metric value="~91%" label="of redundant records removed by deduplication" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[Describe what went wrong and what you would do differently.]
+[Where did the sentiment models disagree, and which cases were hardest? Was there an anomaly alert that turned out to be wrong, and what did you change? What would you add with real production data?]
