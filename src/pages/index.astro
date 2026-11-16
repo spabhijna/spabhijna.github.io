@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Intro from '../components/Intro.astro';
 import NowList from '../components/NowList.astro';
 import ProjectList from '../components/ProjectList.astro';
-import ResearchList from '../components/ResearchList.astro';
 import PostList from '../components/PostList.astro';
 import { SITE } from '../config';
 ---
@@ -13,6 +12,5 @@ import { SITE } from '../config';
   <Intro />
   <NowList />
   <ProjectList />
-  <ResearchList />
   <PostList limit={5} />
 </BaseLayout>
