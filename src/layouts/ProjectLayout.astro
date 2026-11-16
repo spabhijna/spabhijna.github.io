@@ -1,0 +1,67 @@
+---
+import '../styles/prose.css';
+import BaseLayout from './BaseLayout.astro';
+import ProjectMeta from '../components/ProjectMeta.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  year: string;
+  stack: string[];
+  links: { label: string; url: string }[];
+  /** The next project by `order` (wraps around to the first). */
+  next?: { id: string; title: string };
+}
+const { title, summary, year, stack, links, next } = Astro.props;
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="project">
+    <a class="back tap-link" href="/projects/">← Back to projects</a>
+    <h1>{title}</h1>
+    <p class="summary">{summary}</p>
+    <ProjectMeta year={year} stack={stack} links={links} />
+    <div class="prose"><slot /></div>
+    <nav class="project-nav" aria-label="Project navigation">
+      <a class="tap-link" href="/projects/">All projects</a>
+      {next && <a class="tap-link" href={`/projects/${next.id}/`}>Next: {next.title}</a>}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-bottom: 8px;
+    font-size: var(--text-small);
+  }
+  h1 {
+    font-size: 32px;
+    overflow-wrap: anywhere;
+  }
+  .summary {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+  .prose {
+    margin-top: 40px;
+  }
+  .project-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 24px;
+    margin-top: 56px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 640px) {
+    h1 {
+      font-size: var(--text-h1);
+    }
+  }
+</style>

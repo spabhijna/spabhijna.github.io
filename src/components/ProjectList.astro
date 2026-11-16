@@ -2,14 +2,22 @@
 import { getCollection } from 'astro:content';
 import { SOCIALS } from '../config';
 
-// Content: src/content/projects/*.md (only entries with `featured: true`)
-const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
+interface Props {
+  /** List every project instead of only `featured: true` ones (used on /projects). */
+  all?: boolean;
+  /** Section heading text, or false for none. */
+  heading?: string | false;
+}
+const { all = false, heading = 'Selected projects' } = Astro.props;
+
+// Content: src/content/projects/*.mdx
+const projects = (await getCollection('projects', (p) => all || p.data.featured)).sort(
   (a, b) => a.data.order - b.data.order,
 );
 ---
 
-<section id="projects" aria-labelledby="projects-title">
-  <h2 class="section-title" id="projects-title">Selected projects</h2>
+<section id="projects" aria-label={heading || 'Projects'}>
+  {heading && <h2 class="section-title">{heading}</h2>}
   <ul class="plain-list items">
     {
       projects.map((p) => (
@@ -20,7 +28,7 @@ const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
       ))
     }
   </ul>
-  <p class="more"><a class="tap-link" href={SOCIALS.github.href}>More on GitHub</a></p>
+  {!all && <p class="more"><a class="tap-link" href={SOCIALS.github.href}>More on GitHub</a></p>}
 </section>
 
 <style>

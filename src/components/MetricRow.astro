@@ -1,0 +1,19 @@
+---
+/**
+ * A row of big numbers. Use with <Metric> children:
+ *   <MetricRow>
+ *     <Metric value="[00%]" label="[What this number measures]" />
+ *   </MetricRow>
+ */
+---
+
+<div class="metric-row" role="group"><slot /></div>
+
+<style>
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 24px;
+    margin: 28px 0;
+  }
+</style>

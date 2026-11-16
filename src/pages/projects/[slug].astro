@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import Diagram from '../../components/Diagram.astro';
+import MetricRow from '../../components/MetricRow.astro';
+import Metric from '../../components/Metric.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => {
+    const nextEntry = all.length > 1 ? all[(i + 1) % all.length] : undefined;
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        next: nextEntry && { id: nextEntry.id, title: nextEntry.data.title },
+      },
+    };
+  });
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const { title, summary, year, stack, links } = entry.data;
+---
+
+<ProjectLayout {title} {summary} {year} {stack} {links} {next}>
+  <Content components={{ Diagram, MetricRow, Metric }} />
+</ProjectLayout>

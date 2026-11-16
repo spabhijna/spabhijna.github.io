@@ -1,0 +1,67 @@
+---
+interface Props {
+  year: string;
+  stack: string[];
+  links: { label: string; url: string }[];
+}
+const { year, stack, links } = Astro.props;
+---
+
+<dl class="meta">
+  <div>
+    <dt>Year</dt>
+    <dd>{year}</dd>
+  </div>
+  <div>
+    <dt>Stack</dt>
+    <dd>{stack.join(', ')}</dd>
+  </div>
+  <div>
+    <dt>Links</dt>
+    <dd>
+      {
+        links.length > 0 ? (
+          <ul class="plain-list">
+            {links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+          </ul>
+        ) : (
+          '—'
+        )
+      }
+    </dd>
+  </div>
+</dl>
+
+<style>
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 32px 0 0;
+    padding: 16px 0;
+    border-block: 1px solid var(--border);
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .plain-list {
+    /* Lines the first link up with Year/Stack despite its 44px tap box. */
+    margin-block: -10px;
+  }
+  .plain-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  @media (min-width: 640px) {
+    .meta {
+      grid-template-columns: 1fr 2fr 1.5fr;
+      gap: 24px;
+    }
+  }
+</style>
