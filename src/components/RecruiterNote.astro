@@ -1,0 +1,54 @@
+---
+interface Props {
+  /** The note text (from `recruiterNote` in src/content/intro.md). */
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<aside class="note" aria-label="Note for recruiters">
+  <span class="icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.2l-4.2 3.9L17 19l-5-3-5 3 1.2-5.9L4 9.2l5.6-.6Z"></path></svg>
+  </span>
+  <div>
+    <p class="label">For recruiters</p>
+    <p class="text">{text}</p>
+  </div>
+</aside>
+
+<style>
+  .note {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+  /* The amber icon: one of the few places the pop colour appears. */
+  .icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: var(--pop);
+    border-radius: var(--radius-btn);
+  }
+  .icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--menu-bg);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .label {
+    margin: 0 0 4px;
+  }
+  .text {
+    margin: 0;
+  }
+</style>

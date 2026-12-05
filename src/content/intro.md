@@ -1,5 +1,6 @@
 ---
 callout: "LLMs are probabilistic. The backend systems around them shouldn't be."
+recruiterNote: "[Note for recruiters: what you are looking for, your availability, and the best way to reach you.]"
 ---
 
 Hi, I'm Abhijna. I build reliable AI systems that actually hold up outside of a notebook—focusing on agentic workflows, real-time voice and vision pipelines, and resilient Python backends.

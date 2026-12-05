@@ -1,8 +1,28 @@
 ---
+import '../styles/prose.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RecruiterNote from '../components/RecruiterNote.astro';
+import FocusBlock from '../components/FocusBlock.astro';
+import ShortcutTiles from '../components/ShortcutTiles.astro';
+import { getEntry, render } from 'astro:content';
 import { SECTIONS } from '../config';
+
+// Content: src/content/intro.md
+//   callout       -> the one-line lede under the heading
+//   recruiterNote -> the highlighted note
+//   body          -> the About paragraphs
+const entry = await getEntry('pages', 'intro');
+if (!entry) throw new Error('Missing src/content/intro.md');
+const { Content } = await render(entry);
+const { callout, recruiterNote } = entry.data;
 ---
 
-<BaseLayout heading="Overview" lede={SECTIONS[0].lede}>
-  <p class="placeholder">[Overview content arrives in Phase 3]</p>
+<BaseLayout heading="Overview" lede={callout ?? SECTIONS[0].lede}>
+  {recruiterNote && <RecruiterNote text={recruiterNote} />}
+  <section aria-labelledby="about-title">
+    <h2 class="section-title" id="about-title">About</h2>
+    <div class="prose"><Content /></div>
+  </section>
+  <FocusBlock />
+  <ShortcutTiles />
 </BaseLayout>
