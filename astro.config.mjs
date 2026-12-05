@@ -8,6 +8,13 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [mdx()],
+  // Old addresses keep working.
+  redirects: {
+    '/projects': '/work/',
+    '/projects/[slug]': '/work/[slug]',
+    '/about': '/',
+    '/resume': '/resume.pdf',
+  },
   markdown: {
     // Code blocks carry both palettes as CSS variables; prose.css picks one
     // based on the active theme, so highlighting follows the toggle.

@@ -1,9 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
+import SectionTable from '../components/SectionTable.astro';
+import { SECTIONS } from '../config';
+import { getPosts, formatDate, sourceOf } from '../lib/posts';
+
+// Data: Medium feed via src/lib/posts.ts (cached in src/data/medium.json)
+const section = SECTIONS.find((s) => s.key === 'writing')!;
+const rows = (await getPosts()).map((p) => ({
+  name: p.title,
+  href: p.url,
+  second: formatDate(p.date),
+  mono: true,
+  value: sourceOf(p.url),
+}));
 ---
 
-<BaseLayout title="Writing" description="[Description of the Writing page for search results]">
-  <h1 class="page-title">Writing</h1>
-  <PostList archive />
+<BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
+  <SectionTable headers={['Title', 'Date', 'Source']} {rows} />
 </BaseLayout>

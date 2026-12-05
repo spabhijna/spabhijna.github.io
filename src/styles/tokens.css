@@ -79,12 +79,6 @@
   --menu-width: 300px;
   --content-max: 820px;
   --tap: 44px;
-
-  /* Aliases so pages not yet redesigned keep working; removed later. */
-  --link: var(--accent);
-  --border: var(--line);
-  --radius: var(--radius-card);
-  --text-section: var(--text-h2);
 }
 
 /* ---------- Dark theme: everything dark ---------- */

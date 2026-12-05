@@ -1,7 +1,9 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import ThemeToggle from './ThemeToggle.astro';
-import { SITE, SECTIONS, AVAILABILITY, MONOGRAM, SOCIALS } from '../config';
+import { SITE, SECTIONS, AVAILABILITY, MONOGRAM } from '../config';
+import { CONTACT_ROWS } from '../lib/contact';
+import { nowItems } from '../lib/now';
 import { getPosts } from '../lib/posts';
 import { sectionForPath } from '../lib/sections';
 
@@ -13,8 +15,8 @@ const counts: Record<string, number | undefined> = {
   writing: (await getPosts()).length,
   work: (await getCollection('projects')).length,
   research: (await getCollection('research')).length,
-  now: (nowEntry?.body ?? '').split('\n').filter((l) => /^\s*[-*]\s/.test(l)).length,
-  contact: Object.keys(SOCIALS).length,
+  now: nowItems(nowEntry?.body ?? '').length,
+  contact: CONTACT_ROWS.length,
 };
 ---
 

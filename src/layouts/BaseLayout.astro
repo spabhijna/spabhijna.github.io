@@ -14,9 +14,11 @@ interface Props {
   heading?: string;
   /** One-line sentence under the heading. */
   lede?: string;
+  /** Extra last breadcrumb segment, e.g. a project's title. */
+  crumb?: string;
 }
 
-const { title, description = SITE.description, heading, lede } = Astro.props;
+const { title, description = SITE.description, heading, lede, crumb: extraCrumb } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 
 const host = SITE.url.replace(/^https?:\/\//, '');
@@ -60,7 +62,10 @@ const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLower
           <nav class="crumbs label" aria-label="Breadcrumb">
             <a href="/">{host}</a>
             {crumb && <span aria-hidden="true"> / </span>}
-            {crumb && <span aria-current="page">{crumb}</span>}
+            {crumb && !extraCrumb && <span aria-current="page">{crumb}</span>}
+            {crumb && extraCrumb && <a href={sectionForPath(Astro.url.pathname)?.href}>{crumb}</a>}
+            {extraCrumb && <span aria-hidden="true"> / </span>}
+            {extraCrumb && <span aria-current="page" class="crumb-last">{extraCrumb.toLowerCase()}</span>}
           </nav>
           <main id="main">
             {
@@ -108,6 +113,11 @@ const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLower
   }
   .crumbs [aria-current] {
     color: var(--text);
+  }
+  .crumb-last {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   main {
     display: flex;

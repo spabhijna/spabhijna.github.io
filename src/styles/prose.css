@@ -41,7 +41,7 @@
 .prose blockquote {
   margin-inline: 0;
   padding-left: 16px;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--line);
   color: var(--muted);
 }
 
@@ -49,12 +49,12 @@
   display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
 }
 
 .prose hr {
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   margin-block: 40px;
 }
 
@@ -68,7 +68,7 @@
 .prose th,
 .prose td {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 .prose th {
@@ -91,8 +91,8 @@
   padding: 16px 20px;
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   font-size: 14px;
   line-height: 1.6;
   tab-size: 2;

@@ -1,0 +1,198 @@
+---
+/**
+ * One clean table per section: a name (optionally a link, with a small line
+ * under it), a second column, and a right-aligned value in the accent colour.
+ * Columns with no data in any row are left out. On phones each row wraps:
+ * name on top, second column and value underneath.
+ */
+export interface Row {
+  name: string;
+  href?: string;
+  download?: boolean;
+  /** Small muted line under the name. */
+  sub?: string;
+  second?: string;
+  /** Show `second` in the mono font (dates). */
+  mono?: boolean;
+  value?: string;
+  valueHref?: string;
+}
+interface Props {
+  /** Column header labels, shown on wide screens only. */
+  headers?: [string, string?, string?];
+  rows: Row[];
+  empty?: string;
+}
+const { headers, rows, empty = '[No entries yet]' } = Astro.props;
+
+const hasSecond = rows.some((r) => r.second);
+const hasValue = rows.some((r) => r.value);
+const cols = ['minmax(0, 2fr)', hasSecond && 'minmax(0, 1.2fr)', hasValue && '8.5rem']
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class="table" style={`--cols: ${cols}`}>
+  {
+    headers && rows.length > 0 && (
+      <div class="head label" aria-hidden="true">
+        <span>{headers[0]}</span>
+        {hasSecond && <span>{headers[1]}</span>}
+        {hasValue && <span class="right">{headers[2]}</span>}
+      </div>
+    )
+  }
+  {
+    rows.length === 0 ? (
+      <p class="empty placeholder">{empty}</p>
+    ) : (
+      <ul class="plain-list">
+        {rows.map((r) => (
+          <li class="row">
+            <span class="name">
+              {r.href ? (
+                <a href={r.href} download={r.download ? '' : undefined}>{r.name}</a>
+              ) : (
+                r.name
+              )}
+              {r.sub && <span class="sub">{r.sub}</span>}
+            </span>
+            {hasSecond && <span class:list={['second', { mono: r.mono }]}>{r.second}</span>}
+            {hasValue && (
+              <span class="value">
+                {r.valueHref ? <a class="value-link" href={r.valueHref}>{r.value}</a> : r.value}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<style>
+  .table {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .head {
+    display: none;
+    grid-template-columns: var(--cols);
+    gap: 24px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .right {
+    text-align: right;
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: baseline;
+    min-height: var(--tap);
+    padding: 14px 16px;
+  }
+  .row + .row {
+    border-top: 1px solid var(--line);
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .name a {
+    color: var(--text);
+  }
+  .name a:hover {
+    text-decoration: none;
+    color: var(--accent);
+  }
+  /* The whole row is the click target. */
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .name a:focus-visible {
+    outline: none;
+  }
+  .name a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: var(--radius-card);
+  }
+  .sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .second {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .second.mono {
+    font-size: var(--text-small);
+  }
+  .value {
+    grid-column: 2;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .value-link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  .empty {
+    margin: 0;
+    padding: 20px;
+  }
+
+  @media (min-width: 640px) {
+    .head {
+      display: grid;
+    }
+    .row {
+      grid-template-columns: var(--cols);
+      column-gap: 24px;
+      padding: 16px 20px;
+      align-items: start;
+    }
+    .name {
+      grid-column: auto;
+    }
+    .second,
+    .value {
+      grid-column: auto;
+    }
+    .second {
+      padding-top: 2px;
+    }
+    .value {
+      padding-top: 2px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionTable from '../components/SectionTable.astro';
+import { getEntry } from 'astro:content';
+import { SECTIONS } from '../config';
+import { nowItems } from '../lib/now';
+
+// Content: src/content/now.md (`updated` in the frontmatter, one bullet per row)
+const section = SECTIONS.find((s) => s.key === 'now')!;
+const entry = await getEntry('pages', 'now');
+if (!entry) throw new Error('Missing src/content/now.md');
+const rows = nowItems(entry.body ?? '').map((name) => ({ name }));
+---
+
+<BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
+  {entry.data.updated && <p class="label updated">updated {entry.data.updated}</p>}
+  <SectionTable headers={['Now']} {rows} empty="[Add bullets to src/content/now.md]" />
+</BaseLayout>
+
+<style>
+  .updated {
+    margin: -24px 0 0;
+  }
+</style>

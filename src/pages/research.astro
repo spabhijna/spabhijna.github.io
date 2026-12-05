@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionTable from '../components/SectionTable.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS } from '../config';
+
+// Content: src/content/research/*.md. The row links to the entry's first link.
+const section = SECTIONS.find((s) => s.key === 'research')!;
+const entries = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const rows = entries.map((e) => ({
+  name: e.data.title,
+  href: e.data.links[0]?.url,
+  sub: e.data.authors.join(', '),
+  second: e.data.venue,
+  value: e.data.links[0]?.label,
+}));
+---
+
+<BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
+  <SectionTable headers={['Paper', 'Venue', 'Link']} {rows} />
+</BaseLayout>
