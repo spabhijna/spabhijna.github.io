@@ -1,83 +1,113 @@
 /* ---------- Fonts (self-hosted, Latin subset) ---------- */
 @font-face {
-  font-family: 'IBM Plex Sans';
+  font-family: 'Geist';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/geist-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'IBM Plex Sans';
+  font-family: 'Geist';
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  src: url('/fonts/geist-latin-500-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'IBM Plex Sans';
+  font-family: 'Geist';
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+  src: url('/fonts/geist-latin-600-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/geist-mono-latin-500-normal.woff2') format('woff2');
 }
 
-/* ---------- Theme: Sage (light) is the default ---------- */
+/* ---------- Default theme: dark side menu, light reading area ---------- */
 :root {
   color-scheme: light;
-  --bg: #eef1ec;
-  --text: #1e2620;
-  --muted: #4a5a4e;
-  --link: #2f6b4f;
-  --border: #d5ddd2;
-  --surface: #e2e8df;
+
+  /* Side menu: always dark, in both themes */
+  --menu-bg: #1c1f24;
+  --menu-text: #eceff3;
+  --menu-muted: #a2a9b4;
+  --menu-accent: #82a7f0;
+  --menu-line: rgba(255, 255, 255, 0.12);
+  --menu-hover: rgba(255, 255, 255, 0.06);
+
+  /* Reading area */
+  --bg: #f2f3f5;
+  --surface: #ffffff; /* cards, search box, tables, tiles */
+  --text: #16181c;
+  --muted: #5a606a;
+  --line: #e0e3e7;
+  --accent: #173a8a; /* links, table values, labels */
+
+  /* Pop (amber): status dot, search cursor, active menu marker,
+     recruiter-note icon, "New" tag. Never a large area. */
+  --pop: #ffb547;
+  --pop-text: #9a5600;
 
   /* Type */
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-body: 17px;
   --text-lead: 19px;
-  --text-section: 15px; /* section headings and nav */
+  --text-h1: 64px;
+  --text-h2: 24px;
   --text-small: 14px;
-  --text-h2: 22px;
-  --text-h1: 40px;
+  --text-label: 12px;
   --leading-body: 1.7;
 
-  /* Layout */
-  --column: 680px;
-  --gutter: 24px;
-  --section-gap: 52px;
-  --radius: 6px;
+  /* Shape and layout */
+  --radius-card: 12px; /* cards, tables, tiles */
+  --radius-box: 16px; /* command search box */
+  --radius-btn: 8px;
+  --menu-width: 300px;
+  --content-max: 820px;
   --tap: 44px;
+
+  /* Aliases so pages not yet redesigned keep working; removed later. */
+  --link: var(--accent);
+  --border: var(--line);
+  --radius: var(--radius-card);
+  --text-section: var(--text-h2);
 }
 
-/* Slate (dark): chosen explicitly by the toggle, or by the OS. */
+/* ---------- Dark theme: everything dark ---------- */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #1f2430;
-  --text: #d8dee9;
-  --muted: #a3acbd;
-  --link: #88c0d0;
-  --border: #343b4a;
-  --surface: #283040;
+  --bg: #26292e;
+  --surface: rgba(255, 255, 255, 0.045);
+  --text: #eceff3;
+  --muted: #a2a9b4;
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #82a7f0;
+  --pop-text: #ffb547;
 }
 
 /* No-JS fallback: follow the OS when no data-theme has been set. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --bg: #1f2430;
-    --text: #d8dee9;
-    --muted: #a3acbd;
-    --link: #88c0d0;
-    --border: #343b4a;
-    --surface: #283040;
+    --bg: #26292e;
+    --surface: rgba(255, 255, 255, 0.045);
+    --text: #eceff3;
+    --muted: #a2a9b4;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #82a7f0;
+    --pop-text: #ffb547;
   }
 }

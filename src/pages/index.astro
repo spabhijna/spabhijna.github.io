@@ -1,16 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Intro from '../components/Intro.astro';
-import NowList from '../components/NowList.astro';
-import ProjectList from '../components/ProjectList.astro';
-import PostList from '../components/PostList.astro';
-import { SITE } from '../config';
+import { SECTIONS } from '../config';
 ---
 
-<BaseLayout>
-  <h1 class="visually-hidden">{SITE.name}</h1>
-  <Intro />
-  <NowList />
-  <ProjectList />
-  <PostList limit={5} />
+<BaseLayout heading="Overview" lede={SECTIONS[0].lede}>
+  <p class="placeholder">[Overview content arrives in Phase 3]</p>
 </BaseLayout>

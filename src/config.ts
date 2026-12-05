@@ -15,28 +15,36 @@ export const SITE = {
   copyright: `© ${new Date().getFullYear()} Abhijna S P`,
 } as const;
 
-/** Header navigation, left to right. */
-export const NAV = [
-  { label: 'About', href: '/about/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Research', href: '/about/#research' },
-  { label: 'Writing', href: '/writing/' },
-  { label: 'Resume', href: '/resume/' },
+/**
+ * The six sections shown in the side menu, top to bottom.
+ * `lede` is the one-line sentence under each page heading: write your own.
+ */
+export const SECTIONS = [
+  { key: 'overview', label: 'Overview', href: '/', lede: '[One-line lede for Overview]' },
+  { key: 'writing', label: 'Writing', href: '/writing/', lede: '[One-line lede for Writing]' },
+  { key: 'work', label: 'Work', href: '/work/', lede: '[One-line lede for Work]' },
+  { key: 'research', label: 'Research', href: '/research/', lede: '[One-line lede for Research]' },
+  { key: 'now', label: 'Now', href: '/now/', lede: '[One-line lede for Now]' },
+  { key: 'contact', label: 'Contact', href: '/contact/', lede: '[One-line lede for Contact]' },
 ] as const;
 
-/** External profiles. Used by the footer and (Phase 2) the Intro link row. */
+/** The card pinned to the bottom of the side menu. */
+export const AVAILABILITY = {
+  label: 'Open to ML roles',
+  /** Shown as "from <this>". */
+  from: '[Month YYYY]',
+} as const;
+
+/** Letter(s) in the square next to your name in the side menu. */
+export const MONOGRAM = 'A';
+
+/** Lines of the code-style "focus areas" block on Overview (Phase 3). */
+export const FOCUS_AREAS = ['[Focus area 1]', '[Focus area 2]', '[Focus area 3]'] as const;
+
+/** External profiles. Used by the Contact page and the command search. */
 export const SOCIALS = {
   github: { label: 'GitHub', href: 'https://github.com/spabhijna' },
   linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abhijnasp/' },
   medium: { label: 'Medium', href: 'https://medium.com/@abhijnasp1' },
   email: { label: 'Email', href: 'mailto:abhijnasp.12@gmail.com' },
 } as const;
-
-/** Footer links, left to right. */
-export const FOOTER_LINKS = [
-  SOCIALS.github,
-  SOCIALS.linkedin,
-  SOCIALS.medium,
-  { label: 'Resume', href: '/resume/' },
-  { label: 'RSS', href: '/rss.xml' },
-] as const;

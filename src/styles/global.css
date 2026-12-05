@@ -19,32 +19,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Page column ---------- */
-.page {
-  max-width: var(--column);
-  min-height: 100vh;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 56px var(--gutter) 80px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-}
-
-.page > main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-}
-
 /* ---------- Text ---------- */
 h1,
 h2,
 h3 {
   margin: 0;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.15;
 }
 
 p {
@@ -55,7 +36,7 @@ p:last-child {
 }
 
 a {
-  color: var(--link);
+  color: var(--accent);
   text-decoration: none;
 }
 a:hover {
@@ -64,19 +45,18 @@ a:hover {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--link);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
-/* Small uppercase label above each homepage section. */
-.section-title {
-  margin: 0 0 16px;
-  font-size: var(--text-section);
-  font-weight: 600;
+/* Small mono label: 11-12px, wide tracking. */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -102,172 +82,29 @@ button:focus-visible {
   border: 0;
 }
 
-/* ---------- Header ---------- */
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 16px;
-}
-
-.site-name {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--text);
-  font-size: 18px;
+/* Section heading inside the reading area. */
+.section-title {
+  margin: 0 0 16px;
+  font-size: var(--text-h2);
   font-weight: 600;
-  line-height: 1.2;
-}
-.site-name:hover {
-  text-decoration: none;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  /* Mobile: nav drops to its own full-width row, toggle stays top-right. */
-  order: 3;
-  flex-basis: 100%;
-  margin: 0 -6px;
-}
-
-.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 6px;
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-.site-nav a:hover,
-.site-nav a[aria-current] {
-  color: var(--text);
-}
-.site-nav a[aria-current] {
-  font-weight: 500;
-}
-
-.theme-toggle {
-  order: 2;
-  /* Pull the 20px icon flush with the column edge. */
-  margin-right: -12px;
-}
-
-@media (min-width: 640px) {
-  .site-header {
-    flex-wrap: nowrap;
-  }
-  .site-name {
-    margin-right: auto;
-  }
-  .site-nav {
-    order: 2;
-    flex-basis: auto;
-    margin: 0;
-  }
-  .site-nav a {
-    padding: 0 10px;
-    font-size: var(--text-section);
-  }
-  .theme-toggle {
-    order: 3;
-    margin-right: -12px;
-  }
-}
-
-/* ---------- Theme toggle ---------- */
-.theme-toggle {
-  /* Hidden until JS confirms it can work (see head script in BaseLayout). */
-  display: none;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--muted);
-  cursor: pointer;
-}
-.js .theme-toggle {
-  display: inline-flex;
-}
-.theme-toggle:hover {
-  color: var(--text);
-}
-.theme-toggle svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* The icon shows the theme you will switch TO. */
-.theme-toggle .icon-sun {
-  display: none;
-}
-:root[data-theme='dark'] .theme-toggle .icon-sun {
-  display: block;
-}
-:root[data-theme='dark'] .theme-toggle .icon-moon {
-  display: none;
-}
-
-/* ---------- Footer ---------- */
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 24px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-.site-footer p {
-  margin: 0;
-  padding: 10px 0;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 -8px;
-  padding: 0;
-  list-style: none;
-}
-.footer-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 8px;
-  color: var(--muted);
-}
-.footer-links a:hover {
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--text);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a,
-  .theme-toggle {
-    transition: color 0.12s ease;
-  }
+/* Page heading: 64px on desktop, scales down on phones. */
+.page-title {
+  font-size: clamp(40px, 9vw + 8px, var(--text-h1));
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
 }
 
-/* ---------- Homepage helpers ---------- */
+/* ---------- Helpers ---------- */
 section[id] {
   scroll-margin-top: 24px;
 }
 
-/* Heading row with an optional small label on the right. */
 .section-head {
   display: flex;
   align-items: baseline;
@@ -290,19 +127,77 @@ section[id] {
   padding-block: 8px;
 }
 
-/* Plain list reset. */
 .plain-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Title of a top-level page such as /projects or /about. */
-.page-title {
-  font-size: 32px;
+/* Skip link: hidden until focused. */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 10;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
 }
-@media (min-width: 640px) {
-  .page-title {
-    font-size: var(--text-h1);
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ---------- Theme toggle (lives on the dark side menu) ---------- */
+.theme-toggle {
+  /* Hidden until JS confirms it can work (see head script in BaseLayout). */
+  display: none;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-btn);
+  color: var(--menu-muted);
+  cursor: pointer;
+}
+.js .theme-toggle {
+  display: inline-flex;
+}
+.theme-toggle:hover {
+  color: var(--menu-text);
+  background: var(--menu-hover);
+}
+.theme-toggle:focus-visible {
+  outline-color: var(--menu-accent);
+}
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The icon shows the theme you will switch TO. */
+.theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme='dark'] .theme-toggle .icon-sun {
+  display: block;
+}
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  .theme-toggle {
+    transition: color 0.12s ease, background-color 0.12s ease;
   }
 }

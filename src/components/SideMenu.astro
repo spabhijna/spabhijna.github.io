@@ -1,0 +1,191 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE, SECTIONS, AVAILABILITY, MONOGRAM, SOCIALS } from '../config';
+import { getPosts } from '../lib/posts';
+import { sectionForPath } from '../lib/sections';
+
+const active = sectionForPath(Astro.url.pathname);
+
+// Item counts shown beside each section name. Overview has none.
+const nowEntry = await getEntry('pages', 'now');
+const counts: Record<string, number | undefined> = {
+  writing: (await getPosts()).length,
+  work: (await getCollection('projects')).length,
+  research: (await getCollection('research')).length,
+  now: (nowEntry?.body ?? '').split('\n').filter((l) => /^\s*[-*]\s/.test(l)).length,
+  contact: Object.keys(SOCIALS).length,
+};
+---
+
+<header class="menu">
+  <div class="brand">
+    <a class="brand-link" href="/">
+      <span class="monogram" aria-hidden="true">{MONOGRAM}</span>
+      <span class="name">{SITE.name}</span>
+    </a>
+    <ThemeToggle />
+  </div>
+
+  <nav aria-label="Sections">
+    <ul class="plain-list items">
+      {
+        SECTIONS.map((s) => (
+          <li>
+            <a href={s.href} aria-current={active?.key === s.key ? 'page' : undefined}>
+              <span class="dot" aria-hidden="true" />
+              <span class="item-label">{s.label}</span>
+              {counts[s.key] !== undefined && <span class="count">{counts[s.key]}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="availability">
+    <p class="avail-label"><span class="status-dot" aria-hidden="true"></span>{AVAILABILITY.label}</p>
+    <p class="avail-from">from {AVAILABILITY.from}</p>
+  </div>
+</header>
+
+<style>
+  .menu {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 20px 24px;
+    background: var(--menu-bg);
+    color: var(--menu-text);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--tap);
+    min-width: 0;
+    color: var(--menu-text);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .brand-link:hover {
+    text-decoration: none;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: var(--menu-hover);
+    border: 1px solid var(--menu-line);
+    border-radius: var(--radius-btn);
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+
+  /* Phones: sections wrap as a row of tappable pills above the content. */
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .items a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    padding: 0 12px;
+    border-radius: var(--radius-btn);
+    color: var(--menu-muted);
+    font-size: 15px;
+  }
+  .items a:hover {
+    color: var(--menu-text);
+    background: var(--menu-hover);
+    text-decoration: none;
+  }
+  .items a[aria-current] {
+    color: var(--menu-text);
+    background: var(--menu-hover);
+  }
+  .items a:focus-visible {
+    outline-color: var(--menu-accent);
+  }
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  [aria-current] .dot {
+    background: var(--pop);
+  }
+  .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--menu-muted);
+  }
+
+  .availability {
+    padding: 14px 16px;
+    border: 1px solid var(--menu-line);
+    border-radius: var(--radius-card);
+  }
+  .avail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .status-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pop);
+  }
+  .avail-from {
+    margin: 2px 0 0 16px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    color: var(--menu-muted);
+  }
+
+  @media (min-width: 900px) {
+    .menu {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      padding: 24px 20px;
+    }
+    .items {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+    .items a {
+      font-size: 16px;
+    }
+    .availability {
+      margin-top: auto;
+    }
+  }
+</style>
