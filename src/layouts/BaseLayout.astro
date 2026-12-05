@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import SideMenu from '../components/SideMenu.astro';
+import CommandSearch from '../components/CommandSearch.astro';
 import { SITE } from '../config';
 import { sectionForPath } from '../lib/sections';
 
@@ -70,6 +71,7 @@ const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLower
                 </header>
               )
             }
+            {heading && <CommandSearch />}
             <slot />
           </main>
         </div>

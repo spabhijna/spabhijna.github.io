@@ -50,6 +50,7 @@
   /* Reading area */
   --bg: #f2f3f5;
   --surface: #ffffff; /* cards, search box, tables, tiles */
+  --surface-solid: #ffffff; /* same, but opaque: for panels that float over content */
   --text: #16181c;
   --muted: #5a606a;
   --line: #e0e3e7;
@@ -91,6 +92,7 @@
   color-scheme: dark;
   --bg: #26292e;
   --surface: rgba(255, 255, 255, 0.045);
+  --surface-solid: #303337;
   --text: #eceff3;
   --muted: #a2a9b4;
   --line: rgba(255, 255, 255, 0.12);
@@ -104,6 +106,7 @@
     color-scheme: dark;
     --bg: #26292e;
     --surface: rgba(255, 255, 255, 0.045);
+    --surface-solid: #303337;
     --text: #eceff3;
     --muted: #a2a9b4;
     --line: rgba(255, 255, 255, 0.12);

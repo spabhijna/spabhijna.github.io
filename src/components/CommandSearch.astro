@@ -1,0 +1,312 @@
+---
+import { COMMANDS } from '../config';
+import { sectionForPath } from '../lib/sections';
+
+/**
+ * The "go to" search box.
+ *  - On Overview the command list is always open under the search row.
+ *  - Inside a section only the row shows; click it, press ⌘K / Ctrl+K, or
+ *    focus it and press ↓ to open the list as a dropdown.
+ * The commands are plain links, so they work without JavaScript wherever the
+ * list is visible. Keys: ↑ ↓ move, Home/End jump, Enter opens, Esc closes.
+ */
+const path = Astro.url.pathname;
+const expanded = path === '/';
+const current = (sectionForPath(path)?.label ?? 'site').toLowerCase();
+
+// Inline 18px stroke icons, one per command.
+const ICONS: Record<string, string> = {
+  writing: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+  work: 'M3 7h18v13H3zM8 7V4h8v3M3 13h18',
+  research: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9',
+  now: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
+  contact: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  resume: 'M12 3v12M7 11l5 5 5-5M4 21h16',
+};
+---
+
+<div class="command" data-command data-expanded={String(expanded)} data-open={String(expanded)}>
+  <div class="box">
+    <button
+      type="button"
+      class="row"
+      data-command-row
+      aria-expanded={String(expanded)}
+      aria-controls="command-list"
+      aria-keyshortcuts="Meta+K Control+K"
+    >
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <span class="prompt">go to</span>
+      <span class="current">{current}</span>
+      <span class="cursor" aria-hidden="true"></span>
+      <kbd class="hint" data-command-hint aria-hidden="true">⌘K</kbd>
+    </button>
+
+    <ul class="list plain-list" id="command-list" aria-label="Commands">
+      {
+        COMMANDS.map((c) => (
+          <li>
+            <a href={c.href} data-command-item download={'download' in c ? '' : undefined}>
+              <span class="tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d={ICONS[c.key]}></path></svg>
+              </span>
+              <span class="label-text">{c.label}</span>
+              <span class="slug">{c.slug}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-command]');
+  const row = root?.querySelector<HTMLButtonElement>('[data-command-row]');
+  const hint = root?.querySelector<HTMLElement>('[data-command-hint]');
+  const items = root ? [...root.querySelectorAll<HTMLAnchorElement>('[data-command-item]')] : [];
+
+  if (root && row) {
+    const alwaysOpen = root.dataset.expanded === 'true';
+
+    // Show "Ctrl K" instead of "⌘K" off Apple devices.
+    if (hint && !/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+      hint.textContent = 'Ctrl K';
+    }
+
+    const setOpen = (open: boolean) => {
+      if (alwaysOpen) open = true;
+      root.dataset.open = String(open);
+      row.setAttribute('aria-expanded', String(open));
+    };
+    const focusItem = (index: number) => {
+      setOpen(true);
+      items[(index + items.length) % items.length]?.focus();
+    };
+    const close = () => {
+      setOpen(false);
+      row.focus();
+    };
+
+    row.addEventListener('click', () => {
+      if (alwaysOpen || root.dataset.open !== 'true') {
+        setOpen(true);
+        items[0]?.focus();
+      } else {
+        setOpen(false);
+      }
+    });
+
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        focusItem(0);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        focusItem(-1);
+      } else if (e.key === 'Escape' && !alwaysOpen) {
+        setOpen(false);
+      }
+    });
+
+    items.forEach((item, i) => {
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          focusItem(i + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          focusItem(i - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          focusItem(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          focusItem(-1);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          if (alwaysOpen) row.focus();
+          else close();
+        }
+      });
+    });
+
+    // ⌘K / Ctrl+K focuses the search row from anywhere on the page.
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        row.focus();
+        setOpen(true);
+      }
+    });
+
+    // Dropdown mode: close when focus or a click leaves the box.
+    if (!alwaysOpen) {
+      root.addEventListener('focusout', (e) => {
+        if (!root.contains(e.relatedTarget as Node | null)) setOpen(false);
+      });
+      document.addEventListener('click', (e) => {
+        if (!root.contains(e.target as Node)) setOpen(false);
+      });
+    }
+  }
+</script>
+
+<style>
+  .command {
+    position: relative;
+    z-index: 2;
+  }
+
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-box);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 60px;
+    padding: 0 18px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-box);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .search-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .prompt {
+    color: var(--muted);
+  }
+  .current {
+    font-weight: 500;
+  }
+
+  /* Blinking amber cursor. Solid (no blink) when motion is reduced. */
+  .cursor {
+    flex: none;
+    width: 2px;
+    height: 1.2em;
+    margin-left: -6px;
+    background: var(--pop);
+    animation: blink 1.1s steps(1, end) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+
+  .hint {
+    display: none;
+    margin-left: auto;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+  }
+
+  /* ---------- Command list ---------- */
+  .list {
+    padding: 8px;
+  }
+  .list a {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: var(--radius-btn);
+    color: var(--text);
+    font-size: 16px;
+  }
+  .list a:hover,
+  .list a:focus-visible {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    text-decoration: none;
+  }
+  .list a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-btn);
+  }
+  .tile svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .label-text {
+    font-weight: 500;
+  }
+  .slug {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* Overview: the list sits open inside the box, under a divider. */
+  .command[data-expanded='true'] .list {
+    border-top: 1px solid var(--line);
+  }
+
+  /* Inside a section: hidden until opened, then a floating panel. */
+  .command[data-expanded='false'] .list {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-box);
+  }
+  .command[data-expanded='false'][data-open='true'] .list {
+    display: block;
+  }
+
+  @media (min-width: 640px) {
+    .hint {
+      display: inline-block;
+    }
+  }
+</style>

@@ -28,6 +28,19 @@ export const SECTIONS = [
   { key: 'contact', label: 'Contact', href: '/contact/', lede: '[One-line lede for Contact]' },
 ] as const;
 
+/**
+ * Commands in the search box (on Overview, and ⌘K on every page).
+ * `key` picks the icon; `slug` is the small path shown on the right.
+ */
+export const COMMANDS = [
+  { key: 'writing', label: 'Read my writing', href: '/writing/', slug: '/writing' },
+  { key: 'work', label: "See what I've built", href: '/work/', slug: '/work' },
+  { key: 'research', label: 'Research', href: '/research/', slug: '/research' },
+  { key: 'now', label: "What I'm doing now", href: '/now/', slug: '/now' },
+  { key: 'contact', label: 'Get in touch', href: '/contact/', slug: '/contact' },
+  { key: 'resume', label: 'Download resume', href: '/resume.pdf', slug: '/resume.pdf', download: true },
+] as const;
+
 /** The card pinned to the bottom of the side menu. */
 export const AVAILABILITY = {
   label: 'Open to ML roles',
