@@ -1,0 +1,46 @@
+---
+/**
+ * The logo: "abhijna" in Geist 600 with a coral dot over a dotless ı.
+ * The dot is positioned in em, so it scales with `size`.
+ * Screen readers get the name "abhijna"; the drawn letters are hidden from them.
+ */
+interface Props {
+  /** Font size in px. 30 in the header, 24 in the footer. */
+  size?: number;
+  href?: string;
+}
+const { size = 30, href = '/' } = Astro.props;
+---
+
+<a class="wordmark" href={href} aria-label="abhijna" style={`font-size:${size}px`}>
+  <span aria-hidden="true">abh<span class="i">ı<span class="dot"></span></span>jna</span>
+</a>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--text);
+  }
+  .wordmark:hover {
+    text-decoration: none;
+  }
+  .i {
+    position: relative;
+    display: inline-block;
+  }
+  .dot {
+    position: absolute;
+    top: 0.06em;
+    left: 50%;
+    width: 0.15em;
+    height: 0.15em;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--coral);
+  }
+</style>

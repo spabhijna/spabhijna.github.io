@@ -1,28 +1,30 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
-import SideMenu from '../components/SideMenu.astro';
-import CommandSearch from '../components/CommandSearch.astro';
-import { SITE } from '../config';
-import { sectionForPath } from '../lib/sections';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Grain from '../components/Grain.astro';
+import { SITE, type NavKey } from '../config';
 
 interface Props {
   /** Page title. The site name is appended unless this is omitted. */
   title?: string;
   description?: string;
-  /** Large page heading (64px). Omit on pages that draw their own. */
+  /** Which top-bar link is highlighted. Worked out from the URL when omitted. */
+  current?: NavKey;
+  /** Large page heading. Omit on pages that draw their own. */
   heading?: string;
   /** One-line sentence under the heading. */
   lede?: string;
-  /** Extra last breadcrumb segment, e.g. a project's title. */
+  /** No longer shown (kept so existing pages still build). */
   crumb?: string;
 }
 
-const { title, description = SITE.description, heading, lede, crumb: extraCrumb } = Astro.props;
+const { title, description = SITE.description, heading, lede, current: currentProp } = Astro.props;
+const first = Astro.url.pathname.split('/')[1];
+const current: NavKey | undefined =
+  currentProp ?? (first === '' ? 'about' : first === 'projects' ? 'work' : (['writing', 'work', 'research', 'misc'] as const).find((k) => k === first));
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
-
-const host = SITE.url.replace(/^https?:\/\//, '');
-const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLowerCase();
 ---
 
 <!doctype html>
@@ -55,74 +57,29 @@ const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLower
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="shell">
-      <SideMenu />
-      <div class="reading">
-        <div class="content">
-          <nav class="crumbs label" aria-label="Breadcrumb">
-            <a href="/">{host}</a>
-            {crumb && <span aria-hidden="true"> / </span>}
-            {crumb && !extraCrumb && <span aria-current="page">{crumb}</span>}
-            {crumb && extraCrumb && <a href={sectionForPath(Astro.url.pathname)?.href}>{crumb}</a>}
-            {extraCrumb && <span aria-hidden="true"> / </span>}
-            {extraCrumb && <span aria-current="page" class="crumb-last">{extraCrumb.toLowerCase()}</span>}
-          </nav>
-          <main id="main">
-            {
-              heading && (
-                <header class="page-head">
-                  <h1 class="page-title">{heading}</h1>
-                  {lede && <p class="lede">{lede}</p>}
-                </header>
-              )
-            }
-            {heading && <CommandSearch />}
-            <slot />
-          </main>
-        </div>
-      </div>
-    </div>
+    <Grain />
+    <SiteHeader current={current} />
+    <main id="main" class="container">
+      {
+        heading && (
+          <header class="page-head">
+            <h1 class="page-title">{heading}</h1>
+            {lede && <p class="lede">{lede}</p>}
+          </header>
+        )
+      }
+      <slot />
+    </main>
+    <SiteFooter />
   </body>
 </html>
 
 <style>
-  .shell {
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-  .reading {
-    padding: 32px 20px 64px;
-  }
-  .content {
-    max-width: var(--content-max);
-    margin: 0 auto;
-  }
-  .crumbs {
-    display: flex;
-    align-items: center;
-    gap: 0.5ch;
-    min-height: var(--tap);
-    text-transform: none;
-    margin-bottom: 12px;
-  }
-  .crumbs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--muted);
-  }
-  .crumbs [aria-current] {
-    color: var(--text);
-  }
-  .crumb-last {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   main {
     display: flex;
     flex-direction: column;
     gap: 48px;
+    padding-block: 64px 0;
   }
   .page-head {
     display: flex;
@@ -135,15 +92,5 @@ const crumb = (sectionForPath(Astro.url.pathname)?.label ?? title ?? '').toLower
     color: var(--muted);
     font-size: var(--text-lead);
     line-height: 1.5;
-  }
-
-  @media (min-width: 900px) {
-    .shell {
-      display: grid;
-      grid-template-columns: var(--menu-width) minmax(0, 1fr);
-    }
-    .reading {
-      padding: 48px 56px 96px;
-    }
   }
 </style>

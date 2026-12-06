@@ -12,11 +12,26 @@ export const SITE = {
   url: 'https://abhijna.is-a.dev',
   email: 'abhijnasp.12@gmail.com',
   /** Footer copyright line. The year updates itself at build time. */
-  copyright: `© ${new Date().getFullYear()} Abhijna S P`,
+  /** Footer line: "© <year> · <location>". The year updates itself at build time. */
+  copyright: `© ${new Date().getFullYear()}`,
+  location: 'Bengaluru, India',
 } as const;
 
+/** Top-bar links, left to right. */
+export const NAV = [
+  { key: 'about', label: 'About', href: '/' },
+  { key: 'writing', label: 'Writing', href: '/writing/' },
+  { key: 'work', label: 'Work', href: '/work/' },
+  { key: 'research', label: 'Research', href: '/research/' },
+  { key: 'misc', label: 'Misc', href: '/misc/' },
+] as const;
+export type NavKey = (typeof NAV)[number]['key'];
+
+/** Footer and hero link to the CV. Replace public/resume.pdf with yours. */
+export const RESUME = { label: 'Résumé', href: '/resume.pdf' } as const;
+
 /**
- * The six sections shown in the side menu, top to bottom.
+ * OLD (to be replaced in phases 2-5): the six sections shown in the side menu, top to bottom.
  * `lede` is the one-line sentence under each page heading: write your own.
  */
 export const SECTIONS = [

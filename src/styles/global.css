@@ -27,6 +27,18 @@ h3 {
   font-weight: 600;
   line-height: 1.15;
 }
+h1,
+h2 {
+  color: var(--accent);
+}
+
+/* Page width: 1240px, centred. */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
 
 p {
   margin: 0 0 1em;
@@ -40,6 +52,7 @@ a {
   text-decoration: none;
 }
 a:hover {
+  color: var(--accent-hover);
   text-decoration: underline;
 }
 
@@ -89,15 +102,15 @@ button:focus-visible {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  color: var(--text);
+  color: var(--accent);
 }
 
-/* Page heading: 64px on desktop, scales down on phones. */
+/* Page heading: 48px on phones up to 80px on wide screens. */
 .page-title {
-  font-size: clamp(40px, 9vw + 8px, var(--text-h1));
+  font-size: var(--text-h1);
   font-weight: 600;
   letter-spacing: -0.05em;
-  line-height: 1.05;
+  line-height: 1;
 }
 
 /* ---------- Helpers ---------- */
@@ -143,13 +156,13 @@ section[id] {
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--line);
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-pill);
 }
 .skip-link:focus {
   top: 16px;
 }
 
-/* ---------- Theme toggle (lives on the dark side menu) ---------- */
+/* ---------- Theme toggle: round, 44px ---------- */
 .theme-toggle {
   /* Hidden until JS confirms it can work (see head script in BaseLayout). */
   display: none;
@@ -160,20 +173,16 @@ section[id] {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 0;
-  border-radius: var(--radius-btn);
-  color: var(--menu-muted);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
   cursor: pointer;
 }
 .js .theme-toggle {
   display: inline-flex;
 }
 .theme-toggle:hover {
-  color: var(--menu-text);
-  background: var(--menu-hover);
-}
-.theme-toggle:focus-visible {
-  outline-color: var(--menu-accent);
+  color: var(--accent);
 }
 .theme-toggle svg {
   width: 20px;

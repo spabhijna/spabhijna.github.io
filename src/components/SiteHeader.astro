@@ -1,0 +1,88 @@
+---
+import Wordmark from './Wordmark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV, type NavKey } from '../config';
+
+interface Props {
+  current?: NavKey;
+}
+const { current } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <Wordmark size={30} />
+    <div class="right">
+      <nav aria-label="Main">
+        <ul class="plain-list menu">
+          {
+            NAV.map((item) => (
+              <li>
+                <a
+                  class:list={['menu-link', { active: item.key === current }]}
+                  href={item.href}
+                  aria-current={item.key === current ? 'page' : undefined}
+                >
+                  {item.key === current && <span class="pip" aria-hidden="true" />}
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 24px;
+    padding-block: 8px;
+  }
+  .right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 4px;
+  }
+  .menu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    padding-inline: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .menu-link:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .menu-link.active {
+    color: var(--accent);
+  }
+  .pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>
