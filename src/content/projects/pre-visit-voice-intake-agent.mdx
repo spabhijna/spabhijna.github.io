@@ -1,42 +1,62 @@
 ---
 title: "Pre-Visit Voice Intake Agent"
 summary: "A real-time voice agent that interviews a patient before the doctor sees them and turns the conversation into a structured summary."
-year: "[Year]"
+year: "2026"
 stack: ["Python", "FastAPI", "WebSockets", "Pydantic", "Gemini", "Groq", "Deepgram", "Sarvam AI"]
 links:
   - label: "Source"
     url: "#"
-  - label: "Demo"
-    url: "#"
 order: 2
-hard: "[What was hard about this project, one or two sentences]"
+hard: "Keeping a medical conversation predictable when the input is messy, mixed-language speech. I let the LLM only read and phrase language, and put every decision in plain code that I could test."
 building: false
 ---
 
 ## The problem
 
-A clinic visit starts with the same intake questions every time. A voice agent can ask them before the doctor sees the patient, but only if it feels like a conversation: it has to reply quickly, cope with interruptions, work in more than one language, and end with a structured result a doctor can trust.
+A clinic visit starts with the same intake questions every time. A voice agent can ask them before the doctor sees the patient, but only if it feels like a conversation: it has to reply quickly, cope with unclear or off-topic answers, work in more than one language, and end with a structured result a doctor can trust. It must also never diagnose, prescribe or recommend treatment.
 
 ## How it works
 
-Audio streams in both directions over a WebSocket built with FastAPI. Each patient turn passes through a state-machine engine whose steps are entity extraction, context management, validation, reasoning and response generation. Gemini and Groq return structured JSON, and Pydantic validates it and manages the conversation state, so fragmented conversation turns become a structured, physician-ready summary. A concurrent audio pipeline uses Deepgram for speech-to-text and Sarvam AI for multilingual speech output, and it handles patient interruptions.
+Audio streams in both directions over a WebSocket built with FastAPI. Two async tasks run per connection, so the microphone keeps streaming while the agent's reply plays. Deepgram turns speech into text, and Sarvam AI speaks the reply in English, Hindi or Kannada.
+
+Each patient turn passes through a five-step engine: extract, update state, validate, reason, generate. Only two steps use an LLM. Gemini or Groq turns the sentence into strict JSON with a confidence score, and later phrases the next question. The three steps in between are plain Python. They merge facts into a Pydantic state only when confidence is at least 0.7, check for missing fields and red flags, and pick the next action from a fixed priority order. Emergencies and red flags come before normal questions. After three unclear answers, the agent marks the field as unknown and moves on, so a patient never gets stuck. At the end, a deterministic generator with no LLM writes the physician summary and the JSON.
 
 <Diagram steps={["Patient speech", "Speech-to-text", "Extract and validate", "Reason and reply", "Text-to-speech"]} caption="Audio streams both ways over a WebSocket." />
 
 ```python
-# [Paste a short snippet of your own code here, for example a Pydantic model or one state-machine step]
+async def execute_turn(self, message, state, user_accepted_review=None, explicit_emergency=False):
+    extraction_result = await self._node_extraction(message, state)      # LLM: facts as JSON
+    state_updated = self._node_state_update(state, extraction_result)    # rules: merge if confidence >= 0.7
+    state_validated = self._node_validation(state_updated)               # rules: missing fields, red flags
+    state_reasoned, intent, field = self._node_reasoning(                # rules: pick the next action
+        state_validated, extraction_result=extraction_result,
+        user_accepted_review=user_accepted_review,
+        explicit_emergency=explicit_emergency, message=message,
+    )
+    spoken_response, final_state = await self._node_response_generation( # LLM: one short question
+        state_reasoned, intent, field, message
+    )
+    return final_state, intent, field, spoken_response
 ```
 
 ## How I tested it
 
-I measured the time from the patient finishing a sentence to the agent starting its reply, and I scored how accurately the agent extracted key information from unstructured speech. [Add how many test conversations you used and who labelled the ground truth.]
+A Pytest test runs a complete intake conversation through the API and the dialogue engine. Separate scripts check the Deepgram connection, the Sarvam connection and the full voice pipeline, using recorded WAV files. I also ran the agent in the browser in English, Hindi and Kannada, and tried corrections ("I'm 45, not 54"), vague answers, off-topic questions and red-flag symptoms such as chest pain.
 
 <MetricRow>
-  <Metric value="700 to 900 ms" label="voice-to-response latency" />
-  <Metric value="95%+" label="F1 score extracting key information from unstructured speech" />
-  <Metric value="5" label="steps the state machine runs on every patient turn" />
+  <Metric value="5" label="steps the engine runs on every patient turn, two of them LLM calls" />
+  <Metric value="9" label="dialogue stages, from greeting to doctor review" />
+  <Metric value="3" label="languages working end to end: English, Hindi, Kannada" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[What happened when patients interrupted or went off topic? What was hardest about multilingual speech? What would need to happen before this could be used in a real clinic?]
+**What broke:** Deepgram closed the stream after 10 seconds of silence, which cut off patients who paused to think. I fixed it with a keep-alive message every 3 seconds. Multilingual speech raised its own problems. Deepgram needed base language codes for Indic languages, and the final "is this correct?" step needed yes and no words in Kannada and Hindi, both in native script and in English letters. The code checks for "no" words first, so "not correct" is not read as "correct".
+
+**Off-topic answers** are stored, and the agent then asks its question again. **Interruptions** are only partly handled: the microphone keeps streaming during playback, but the agent does not stop talking when the patient speaks over it. Barge-in is the next feature I would build.
+
+**Before a real clinic could use it:**
+- A proper benchmark: end-of-speech to first-audio latency (median and p90), and extraction F1 on a hand-labelled set.
+- Lower latency: the 1-second end-of-turn wait and two LLM calls in a row add up.
+- Clinician-reviewed red-flag rules instead of keyword lists.
+- Encrypted storage with patient consent, and integration with the clinic's EHR.

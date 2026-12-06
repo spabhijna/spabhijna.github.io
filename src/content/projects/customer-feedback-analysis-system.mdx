@@ -1,15 +1,13 @@
 ---
 title: "Customer Feedback Analysis System"
 summary: "An end-to-end platform that ingests customer reviews from several sources, classifies sentiment, flags urgent issues, and detects shifts in trends."
-year: "[Year]"
+year: "2026"
 stack: ["Python", "FastAPI", "Streamlit", "DistilBERT", "BART", "Llama 3.3", "Plotly", "Pandas"]
 links:
   - label: "Source"
-    url: "#"
-  - label: "Demo"
-    url: "#"
+    url: "https://github.com/spabhijna/AI-Powered-Feedback-System"
 order: 3
-hard: "[What was hard about this project, one or two sentences]"
+hard: "Keeping the pipeline running when the LLM API or a scraper fails, and telling a real spike in complaints apart from noise such as a release-day surge or repeated reviews."
 building: false
 ---
 
@@ -19,24 +17,40 @@ Companies collect feedback from many places at once: spreadsheets, email, app st
 
 ## How it works
 
-A fault-tolerant ingestion layer takes in CSV uploads, email polling and app-store data and removes duplicates automatically. An NLP pipeline built from DistilBERT, BART and Llama 3.3 classifies sentiment and detects priority issues. [Say what each model does.] Trend and anomaly detection uses Z-score analysis and exponential rolling averages to catch sentiment shifts, and a FastAPI and Streamlit app shows everything in an interactive Plotly dashboard with automated reports.
+Feedback arrives four ways: a REST endpoint, CSV upload, an email inbox polled over IMAP every 30 minutes, and Play Store and App Store scrapers that run every 6 hours. Each source runs as its own scheduled job and retries with exponential backoff, so one failing source never stops the others. Each Play Store review keeps its store review ID, so a review fetched again on a later run is skipped before it reaches the models.
+
+Three models share the classification work. Llama 3.3 70B, served through Groq, is the primary model: in one call, it returns sentiment (positive, negative or neutral), a category, and a one-line summary as JSON, which is checked against fixed label lists. If the API fails, two local models take over. DistilBERT handles sentiment and BART-large-MNLI handles category through zero-shot classification, so the pipeline keeps running with no network. A rule-based score then combines negative sentiment, model confidence, urgency keywords such as "urgent" or "not working", and billing or technical context into high, moderate or low priority. High-priority items raise an alert immediately.
+
+Pandas turns the stored results into a daily count of negative reviews. A 7-day rolling average shows the underlying level. A z-score above 2 flags a sudden spike, a 30-day regression slope catches slow worsening, and a week-over-week comparison catches shifts in category share. FastAPI serves all of this, and a separate Streamlit app calls the API to draw Plotly charts and build PDF reports.
 
 <Diagram steps={["CSV, email, app store", "Deduplicate", "Classify", "Detect anomalies", "Dashboard and report"]} caption="Reviews flow from ingestion to a dashboard." />
 
 ```python
-# [Paste a short snippet of your own code here, for example the anomaly detection or the dedup logic]
+def detect_anomalies_zscore(series: pd.Series, threshold: float = 2.0) -> list[str]:
+    """Flag days whose negative-review count is more than
+    `threshold` standard deviations above the mean."""
+    if series.empty or series.std() == 0:
+        return []
+
+    z_scores = (series - series.mean()) / series.std()
+    anomaly_dates = series.index[z_scores > threshold].tolist()
+    return [str(d)[:10] for d in anomaly_dates]
 ```
 
 ## How I tested it
 
-I measured sentiment accuracy against a labelled validation subset, and I counted how many redundant records the deduplication step removed. [Add how many reviews were in the labelled set and who labelled them.]
+I measured sentiment accuracy against a hand-labelled validation subset of [N] reviews, comparing each model's label with the correct one. For deduplication, I counted how many reviews each repeated Play Store scrape fetched and how many were skipped because their review ID was already stored. A pytest suite of 26 tests covers the processing pipeline, the API routes and the trend calculations.
 
 <MetricRow>
   <Metric value="5,000+" label="customer reviews processed from multiple sources" />
   <Metric value="~94%" label="sentiment classification accuracy on a labelled validation subset" />
-  <Metric value="~91%" label="of redundant records removed by deduplication" />
+  <Metric value="~91%" label="of re-fetched Play Store reviews skipped as duplicates" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[Where did the sentiment models disagree, and which cases were hardest? Was there an anomaly alert that turned out to be wrong, and what did you change? What would you add with real production data?]
+The models disagreed most on neutral and mixed reviews. The DistilBERT fallback can only answer positive or negative, so a neutral review becomes one or the other whenever the LLM is unavailable. Sarcasm and very long reviews were also hard: the models only see the first 500 to 1,000 characters, so a complaint at the end of a long review can be missed.
+
+The anomaly detection has two weaknesses. A large spike raises the standard deviation it is measured against, which hides smaller spikes, and days with no negative reviews drop out of the daily series. It also counts negative reviews rather than their share, so a release or marketing push that raises all review volume can look like a problem. I'd switch to a median-based z-score, fill empty days with zero, and alert on the percentage of negative reviews.
+
+With real production data, I'd add a duplicate check for App Store, CSV and email feedback using a hash of the text, sender and date, and a unique database index to stop two runs inserting the same review. I'd also add an evaluation script that reports F1 on negative reviews, not only accuracy, move the scheduler into its own worker so jobs can't run twice, and add authentication to the API.

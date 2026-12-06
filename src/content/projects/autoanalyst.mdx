@@ -5,11 +5,9 @@ year: "2026"
 stack: ["Python", "Groq", "Gemini", "OpenRouter", "Pytest"]
 links:
   - label: "Source"
-    url: "#"
-  - label: "Demo"
-    url: "#"
+    url: "https://github.com/spabhijna/AutoAnalyst"
 order: 1
-hard: "[What was hard about this project, one or two sentences]"
+hard: "Catching code that runs cleanly but answers the wrong question, like a mean instead of a sum or a missing date filter. The worst bug only appeared at scale: the sandbox deadlocked on a 3-million-row file, which a 700-row demo never revealed."
 building: false
 ---
 
@@ -19,24 +17,40 @@ When an LLM writes analysis code, the dangerous failure is not a crash. It is co
 
 ## How it works
 
-Every task goes through a five-step loop. A hybrid design handles deterministic operations through a CapabilityRegistry and uses two LLMs, Llama 3.3 70B and gpt-oss-120b, for self-critique. An ExecutionGraph schedules tasks by their dependencies, and an ArtifactStore tracks where every intermediate result came from. Generated code runs in an isolated sandbox, and the LLM client fails over to Gemini when Groq or OpenRouter is down. [Say which model writes the code and which one critiques it.]
+Every task goes through a five-step loop. A hybrid design handles deterministic operations through a CapabilityRegistry: when a task matches one of 8 registered pandas operations, it runs with no LLM call at all. Everything else is written by an LLM and checked by a separate critique call. An ExecutionGraph schedules tasks by their dependencies, and an ArtifactStore tracks where every intermediate result came from. Generated code runs in an isolated sandbox, and each LLM role has its own fallback chain across Groq, Cerebras, OpenRouter and Gemini, so one provider going down does not stop the run. gpt-oss-120b on Groq writes the code, and a separate gpt-oss-120b call critiques it with a different prompt and different inputs: the question, the code, its output and deterministic data-quality facts, but not the code-writer's reasoning. If Groq fails, code generation falls back to Cerebras and then Codestral on OpenRouter, and critique falls back to Cerebras and then Gemini 2.5 Flash.
 
-<Diagram steps={["Plan", "Code-gen", "Execute", "Observe", "Critique"]} caption="A rejected result sends feedback back to Plan." />
+<Diagram steps={["Plan", "Code-gen", "Execute", "Observe", "Critique"]} caption="A rejected result goes back to Code-gen with the critic's reason; a broken plan goes back to Plan." />
 
 ```python
-# [Paste a short snippet of your own code here, for example the critique prompt or the loop]
+for iteration in range(state.max_retries_per_step):          # at most 5 attempts
+    code = generate_code(state, task, task_memory, iteration,
+                         previous_code, previous_reason)
+    sandbox_result, error_category = _execute_and_validate(  # isolated process + output contract
+        state, task, df, code, artifact_namespace, constants)
+    critique_raw, trust, action, reason, error_category = observe_and_critique(
+        state, task, df, code, sandbox_result, error_category)
+    record_constraints(state, task_memory, error_category, reason)  # remembered for the next attempt
+
+    if action == "accept":
+        _accept(state, task, attempt, sandbox_result, trust, reason, ...)
+        return False
+    if action == "revise_plan":
+        return True                                           # replan, at most twice
+    previous_code, previous_reason = code, reason             # revise_code: retry with feedback
+
+raise PipelineAbortedError(...)                               # never force-accept a result
 ```
 
 ## How I tested it
 
-I built a synthetic data generator that injects controlled corruptions into datasets, simulating real-world data problems, so I knew in advance which errors the agent should catch. I also tested provider failover during Groq and OpenRouter outages. [Add how many datasets and injected errors you used.]
+I built a synthetic data generator that injects controlled corruptions into datasets, simulating real-world data problems, so I knew in advance which errors the agent should catch. Each corrupted dataset gets duplicate transaction IDs, missing revenue, negative revenue, zero units with positive revenue and a 50× outlier, plus a manifest that records every injected row as ground truth. Across 50 corrupted datasets of 700 rows each, the data-quality checks found every injected defect. To test the critic, I wrote known-correct and deliberately buggy code snippets (wrong column, mean instead of sum, wrong group-by, missing or wrong date window) and ran them through the real critique stage. Provider failover is covered by mocked tests for every fallback path, and it was exercised for real when Groq's daily token limit ran out mid-benchmark. The suite has 301 tests at 86% line coverage, and none of them needs the network.
 
 <MetricRow>
-  <Metric value="78%" label="of logical analytical errors caught by the critique step in testing" />
-  <Metric value="2" label="different LLMs used for self-critique" />
+  <Metric value="5/5" label="seeded logic bugs rejected by the critique step, with 2/2 correct snippets accepted" />
+  <Metric value="222×" label="faster when a deterministic capability replaces sandboxed generated code" />
   <Metric value="5" label="stages in the execution loop" />
 </MetricRow>
 
 ## What broke and what I'd change
 
-[What kinds of errors were in the 22% the critique missed? What failed early, and how did you fix it? What would you build next?]
+Almost every serious bug was invisible on the 700-row demo. On the real NYC taxi data (2.96 million rows), the sandbox deadlocked. The parent process waited for the child to exit before reading the result queue, and a child with a large result cannot exit until the queue is read. Reading first and then joining took a one-line filter from over 180 seconds to 5–8 seconds. Live runs also showed that results too large to store were dropped silently and then reported as missing, and that the prompts assumed sales data, which led to a wrong claim about what a payment-type code meant. Each fix made the failure visible instead of silent. Next, I would finish the live critic and end-to-end benchmarks across more scenarios. I would also use a critic from a different model family, and let independent tasks in the graph run in parallel.
