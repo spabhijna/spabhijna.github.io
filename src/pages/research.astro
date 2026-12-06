@@ -22,18 +22,22 @@ const inProgress = all.filter((e) => e.data.status === 'in-progress');
         {papers.length === 0 && <p class="placeholder">[No published papers yet]</p>}
       </div>
     </SectionRow>
-    <SectionRow label="In progress" id="in-progress">
-      <ul class="plain-list list">
-        {
-          inProgress.map((e) => (
-            <li>
-              <h3>{e.data.title}</h3>
-              {e.data.summary && <p>{e.data.summary}</p>}
-            </li>
-          ))
-        }
-      </ul>
-    </SectionRow>
+    {
+      inProgress.length > 0 && (
+      <SectionRow label="In progress" id="in-progress">
+        <ul class="plain-list list">
+          {
+            inProgress.map((e) => (
+              <li>
+                <h3>{e.data.title}</h3>
+                {e.data.summary && <p>{e.data.summary}</p>}
+              </li>
+            ))
+          }
+        </ul>
+      </SectionRow>
+      )
+    }
   </div>
 </BaseLayout>
 

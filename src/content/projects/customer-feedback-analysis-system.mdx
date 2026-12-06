@@ -39,7 +39,7 @@ def detect_anomalies_zscore(series: pd.Series, threshold: float = 2.0) -> list[s
 
 ## How I tested it
 
-I measured sentiment accuracy against a hand-labelled validation subset of [N] reviews, comparing each model's label with the correct one. For deduplication, I counted how many reviews each repeated Play Store scrape fetched and how many were skipped because their review ID was already stored. A pytest suite of 26 tests covers the processing pipeline, the API routes and the trend calculations.
+I measured sentiment accuracy against a hand-labelled validation subset of reviews, comparing each model's label with the correct one. For deduplication, I counted how many reviews each repeated Play Store scrape fetched and how many were skipped because their review ID was already stored. A pytest suite of 26 tests covers the processing pipeline, the API routes and the trend calculations.
 
 <MetricRow>
   <Metric value="5,000+" label="customer reviews processed from multiple sources" />

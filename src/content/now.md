@@ -7,7 +7,7 @@ working:
   - "Benchmarking multi-agent orchestration, DAG-based execution graphs, and low-latency WebSocket audio streaming in Python."
   - "Wrapping up my final year of B.E. in AI & ML at BMSCE in Bengaluru and exploring full-time AI/ML & Backend Engineering roles for 2027."
 reading:
-  - "[What you are reading]"
+  - "Research on using a critic model from a different family than the one that writes the code."
 learning:
-  - "[What you are learning]"
+  - "Barge-in for real-time voice agents, so the agent stops talking when the patient speaks over it."
 ---
