@@ -60,7 +60,7 @@ The workflow in `.github/workflows/deploy.yml` builds and deploys on every push 
 1. Create a GitHub repository and push this project to the `main` branch.
 2. In the repository open **Settings → Pages**, and under **Build and deployment** set **Source** to **GitHub Actions**.
 3. Open the **Actions** tab. The first run starts after the push; use **Run workflow** to start one by hand.
-4. When it finishes, the site is live at `https://<your-username>.github.io/<repo>/` until the custom domain is connected.
+4. When it finishes, the site is live at https://spabhijna.github.io/ (the repository is named `spabhijna.github.io`, so it is served from the root) until the custom domain is connected.
 
 If Medium is down during a build, the site uses the last saved copy in `src/data/medium.json` and the build still succeeds.
 
