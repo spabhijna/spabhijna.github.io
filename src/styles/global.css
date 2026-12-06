@@ -12,11 +12,16 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body, var(--font-sans));
   font-size: var(--text-body);
   font-weight: 400;
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Typeface play card: mono reading mode (set before paint by the head script). */
+:root[data-reading='mono'] {
+  --font-body: var(--font-mono);
 }
 
 /* ---------- Text ---------- */

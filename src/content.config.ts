@@ -19,6 +19,11 @@ const pages = defineCollection({
     items: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     /** now.md: when the list was last updated, as free text. */
     updated: z.string().optional(),
+    /** now.md: the four lists, one line per item. */
+    building: z.array(z.string()).optional(),
+    working: z.array(z.string()).optional(),
+    reading: z.array(z.string()).optional(),
+    learning: z.array(z.string()).optional(),
   }),
 });
 

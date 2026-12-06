@@ -13,6 +13,8 @@ export default defineConfig({
     '/projects': '/work/',
     '/projects/[slug]': '/work/[slug]',
     '/about': '/',
+    '/now': '/misc/',
+    '/contact': '/',
     '/resume': '/resume.pdf',
   },
   markdown: {

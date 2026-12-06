@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionRow from '../components/SectionRow.astro';
+import NowList from '../components/NowList.astro';
+import PlayCard from '../components/PlayCard.astro';
+import { getEntry } from 'astro:content';
+import { SECTIONS } from '../config';
+
+// Content: src/content/now.md (updated, building, working, reading, learning)
+const section = SECTIONS.find((s) => s.key === 'misc')!;
+const now = await getEntry('pages', 'now');
+if (!now) throw new Error('Missing src/content/now.md');
+const d = now.data;
+const groups = [
+  { label: 'Building', items: d.building ?? [] },
+  { label: 'Working', items: d.working ?? [] },
+  { label: 'Reading', items: d.reading ?? [] },
+  { label: 'Learning', items: d.learning ?? [] },
+];
+---
+
+<BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
+  <div class="rows">
+    <SectionRow label="Now" id="now">
+      <NowList {groups} updated={d.updated} />
+    </SectionRow>
+
+    <SectionRow label="Play" id="play">
+      <div class="cards">
+        <PlayCard title="Palette" text="Swap between the dark and light theme. The choice is remembered.">
+          <div class="swatches" aria-hidden="true">
+            <span style="background: var(--bg)"></span>
+            <span style="background: var(--text)"></span>
+            <span style="background: var(--accent)"></span>
+            <span style="background: var(--muted)"></span>
+          </div>
+          <button class="btn" type="button" data-play="palette">Switch theme</button>
+        </PlayCard>
+
+        <PlayCard title="Typeface" text="Read the site in Geist Sans or Geist Mono. The choice is remembered.">
+          <p class="sample" aria-hidden="true">The quick brown fox.</p>
+          <button class="btn" type="button" data-play="typeface" aria-pressed="false">Mono reading mode</button>
+        </PlayCard>
+
+        <PlayCard title="[Tiny model]" text="[What the tiny in-browser model does, and how to try it]">
+          <button class="btn" type="button" disabled>[Coming soon]</button>
+        </PlayCard>
+      </div>
+    </SectionRow>
+  </div>
+</BaseLayout>
+
+<style>
+  .rows {
+    margin-top: 16px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .swatches {
+    display: flex;
+    gap: 8px;
+  }
+  .swatches span {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  .sample {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+
+  const palette = document.querySelector<HTMLButtonElement>('[data-play="palette"]');
+  const syncPalette = () => {
+    const dark = root.dataset.theme === 'dark';
+    if (palette) palette.textContent = dark ? 'Switch to light' : 'Switch to dark';
+  };
+  syncPalette();
+  new MutationObserver(syncPalette).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  palette?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+
+  const typeface = document.querySelector<HTMLButtonElement>('[data-play="typeface"]');
+  const syncTypeface = () => {
+    const mono = root.dataset.reading === 'mono';
+    typeface?.setAttribute('aria-pressed', String(mono));
+    if (typeface) typeface.textContent = mono ? 'Back to sans' : 'Mono reading mode';
+  };
+  syncTypeface();
+  typeface?.addEventListener('click', () => {
+    const mono = root.dataset.reading !== 'mono';
+    if (mono) root.dataset.reading = 'mono';
+    else delete root.dataset.reading;
+    try {
+      localStorage.setItem('reading', mono ? 'mono' : 'sans');
+    } catch {}
+    syncTypeface();
+  });
+</script>

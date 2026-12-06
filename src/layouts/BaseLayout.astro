@@ -50,6 +50,9 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         root.dataset.theme = theme;
+        try {
+          if (localStorage.getItem('reading') === 'mono') root.dataset.reading = 'mono';
+        } catch (e) {}
         root.classList.add('js');
       })();
     </script>

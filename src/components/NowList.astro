@@ -1,0 +1,55 @@
+---
+/** The "Now" list: four short groups. Empty groups are skipped. */
+interface Props {
+  groups: { label: string; items: string[] }[];
+  updated?: string;
+}
+const { groups, updated } = Astro.props;
+---
+
+{updated && <p class="label updated">Updated {updated}</p>}
+<dl class="now">
+  {
+    groups
+      .filter((g) => g.items.length > 0)
+      .map((g) => (
+        <div class="group">
+          <dt class="label">{g.label}</dt>
+          <dd>
+            <ul class="plain-list">
+              {g.items.map((i) => <li>{i}</li>)}
+            </ul>
+          </dd>
+        </div>
+      ))
+  }
+</dl>
+
+<style>
+  .updated {
+    margin: 0 0 8px;
+  }
+  .now {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    flex: 1 1 120px;
+    padding-top: 4px;
+  }
+  dd {
+    flex: 4 1 360px;
+    margin: 0;
+    min-width: 0;
+  }
+  li + li {
+    margin-top: 12px;
+  }
+</style>

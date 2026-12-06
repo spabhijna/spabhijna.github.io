@@ -25,6 +25,8 @@
   }
 
   syncLabel();
+  // Other controls (the Palette card) can change the theme too.
+  new MutationObserver(syncLabel).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   button?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';

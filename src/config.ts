@@ -31,16 +31,14 @@ export type NavKey = (typeof NAV)[number]['key'];
 export const RESUME = { label: 'Résumé', href: '/resume.pdf' } as const;
 
 /**
- * OLD (to be replaced in phases 2-5): the six sections shown in the side menu, top to bottom.
- * `lede` is the one-line sentence under each page heading: write your own.
+ * The one-line sentence under each page heading: write your own.
+ * (About draws its own hero; its lede lives in src/content/about.md.)
  */
 export const SECTIONS = [
-  { key: 'overview', label: 'Overview', href: '/', lede: '[One-line lede for Overview]' },
   { key: 'writing', label: 'Writing', href: '/writing/', lede: '[One-line lede for Writing]' },
   { key: 'work', label: 'Work', href: '/work/', lede: '[One-line lede for Work]' },
   { key: 'research', label: 'Research', href: '/research/', lede: '[One-line lede for Research]' },
-  { key: 'now', label: 'Now', href: '/now/', lede: '[One-line lede for Now]' },
-  { key: 'contact', label: 'Contact', href: '/contact/', lede: '[One-line lede for Contact]' },
+  { key: 'misc', label: 'Misc', href: '/misc/', lede: '[One-line lede for Misc]' },
 ] as const;
 
 /** The pill at the top of About: coral dot, then "<label> from <from>". */

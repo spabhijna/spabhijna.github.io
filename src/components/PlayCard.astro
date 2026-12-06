@@ -1,0 +1,46 @@
+---
+/** A small interactive card. The control goes in the slot and only shows once JS is running. */
+interface Props {
+  title: string;
+  text: string;
+}
+const { title, text } = Astro.props;
+---
+
+<article class="card">
+  <h3>{title}</h3>
+  <p class="text">{text}</p>
+  <div class="control"><slot /></div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  h3 {
+    font-size: 22px;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .text {
+    margin: 0;
+    color: var(--muted);
+  }
+  /* Controls need JavaScript, so they stay hidden without it. */
+  .control {
+    display: none;
+    margin-top: auto;
+    padding-top: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  :global(.js) .control {
+    display: flex;
+  }
+</style>
