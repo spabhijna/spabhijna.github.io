@@ -36,6 +36,9 @@ function readCache(): MediumPost[] {
 }
 
 function writeCache(posts: MediumPost[]) {
+  // Leave the file alone when nothing changed, so the daily build does not
+  // create an empty "update cache" commit just for a new timestamp.
+  if (JSON.stringify(readCache()) === JSON.stringify(posts)) return;
   const cache: Cache = { fetchedAt: new Date().toISOString(), posts };
   writeFileSync(CACHE_PATH, JSON.stringify(cache, null, 2) + '\n');
 }
