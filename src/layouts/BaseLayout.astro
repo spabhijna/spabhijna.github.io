@@ -16,13 +16,16 @@ interface Props {
   heading?: string;
   /** One-line sentence under the heading. */
   lede?: string;
+  /** Keep this page out of search results (the 404 page). */
+  noindex?: boolean;
   /** Skip the page padding and gap: the page lays out its own sections (About). */
   flush?: boolean;
   /** No longer shown (kept so existing pages still build). */
   crumb?: string;
 }
 
-const { title, description = SITE.description, heading, lede, current: currentProp, flush = false } = Astro.props;
+const { title, description = SITE.description, heading, lede, current: currentProp, flush = false, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const first = Astro.url.pathname.split('/')[1];
 const current: NavKey | undefined =
   currentProp ?? (first === '' ? 'about' : first === 'projects' ? 'work' : (['writing', 'work', 'research', 'misc'] as const).find((k) => k === first));
@@ -37,6 +40,21 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: writing`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#dcdee2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e1f22" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
 
     <!-- Sets the theme before first paint so there is no flash of the wrong one. -->
     <script is:inline>

@@ -122,3 +122,14 @@
     color: var(--shiki-dark);
   }
 }
+
+/* Links inside text are underlined, so colour is not the only cue. */
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Shiki's comment grey (#6A737D) is too faint on this background in both themes. */
+:root .astro-code span[style*='6A737D' i] {
+  color: var(--muted);
+}

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
 // Deployed to GitHub Pages on a custom domain (abhijna.is-a.dev),
 // so the site lives at the domain root and no `base` is needed.
@@ -7,7 +8,11 @@ export default defineConfig({
   site: 'https://abhijna.is-a.dev',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    // Lists real pages only: no 404, and none of the old-address redirect pages.
+    sitemap({ filter: (page) => !/\/(404|projects|about|resume|now|contact)\/?$/.test(page) }),
+  ],
   // Old addresses keep working.
   redirects: {
     '/projects': '/work/',
