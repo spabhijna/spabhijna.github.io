@@ -5,16 +5,18 @@ import { z } from 'astro/zod';
 const link = z.object({ label: z.string(), url: z.string() });
 
 /**
- * Single-file pages in src/content/*.md: intro.md (Overview) and now.md.
+ * Single-file pages in src/content/*.md: about.md, faq.md and now.md.
  * `updated` is a plain string on purpose, so "[date]" placeholders look fake.
  */
 const pages = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content' }),
   schema: z.object({
-    /** intro.md: one-line lede under the Overview heading. */
-    callout: z.string().optional(),
-    /** intro.md: the highlighted note for recruiters. */
-    recruiterNote: z.string().optional(),
+    /** about.md: the big hero headline. */
+    headline: z.string().optional(),
+    /** about.md: one-line sentence under the headline. */
+    lede: z.string().optional(),
+    /** faq.md: the recruiter questions and answers. */
+    items: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     /** now.md: when the list was last updated, as free text. */
     updated: z.string().optional(),
   }),

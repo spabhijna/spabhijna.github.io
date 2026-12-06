@@ -79,6 +79,27 @@ const { current } = Astro.props;
   .menu-link.active {
     color: var(--accent);
   }
+  /* Phones: wordmark and toggle share the first row, the menu gets its own row. */
+  @media (max-width: 720px) {
+    .right {
+      display: contents;
+    }
+    .right :global(.theme-toggle) {
+      order: 2;
+    }
+    nav {
+      order: 3;
+      flex-basis: 100%;
+      margin-inline: -8px;
+    }
+    .menu {
+      column-gap: 0;
+    }
+    .menu-link {
+      padding-inline: 8px;
+      gap: 6px;
+    }
+  }
   .pip {
     width: 6px;
     height: 6px;

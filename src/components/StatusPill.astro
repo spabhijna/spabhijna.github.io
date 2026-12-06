@@ -1,0 +1,34 @@
+---
+import { AVAILABILITY } from '../config';
+---
+
+<p class="pill">
+  <span class="dot" aria-hidden="true"></span>
+  {AVAILABILITY.label} from {AVAILABILITY.from}
+</p>
+
+<style>
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+</style>

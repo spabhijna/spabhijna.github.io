@@ -43,31 +43,21 @@ export const SECTIONS = [
   { key: 'contact', label: 'Contact', href: '/contact/', lede: '[One-line lede for Contact]' },
 ] as const;
 
-/**
- * Commands in the search box (on Overview, and ⌘K on every page).
- * `key` picks the icon; `slug` is the small path shown on the right.
- */
-export const COMMANDS = [
-  { key: 'writing', label: 'Read my writing', href: '/writing/', slug: '/writing' },
-  { key: 'work', label: "See what I've built", href: '/work/', slug: '/work' },
-  { key: 'research', label: 'Research', href: '/research/', slug: '/research' },
-  { key: 'now', label: "What I'm doing now", href: '/now/', slug: '/now' },
-  { key: 'contact', label: 'Get in touch', href: '/contact/', slug: '/contact' },
-  { key: 'resume', label: 'Download resume', href: '/resume.pdf', slug: '/resume.pdf', download: true },
-] as const;
-
-/** The card pinned to the bottom of the side menu. */
+/** The pill at the top of About: coral dot, then "<label> from <from>". */
 export const AVAILABILITY = {
-  label: 'Open to ML roles',
-  /** Shown as "from <this>". */
+  label: 'Open to ML engineering roles',
   from: '[Month YYYY]',
 } as const;
 
-/** Letter(s) in the square next to your name in the side menu. */
-export const MONOGRAM = 'A';
+/** The slowly scrolling strip of focus areas under the hero. */
+export const TICKER = ['[Focus area 1]', '[Focus area 2]', '[Focus area 3]', '[Focus area 4]', '[Focus area 5]'] as const;
 
-/** Lines of the code-style "focus areas" block on Overview (Phase 3). */
-export const FOCUS_AREAS = ['[Focus area 1]', '[Focus area 2]', '[Focus area 3]'] as const;
+/** The three tiles on About. Write your own one-liners. */
+export const TILES = [
+  { label: 'Work', href: '/work/', text: '[One line about your work]' },
+  { label: 'Research', href: '/research/', text: '[One line about your research]' },
+  { label: 'Misc', href: '/misc/', text: '[One line about Misc]' },
+] as const;
 
 /** External profiles. Used by the Contact page and the command search. */
 export const SOCIALS = {

@@ -1,0 +1,18 @@
+---
+/** Faint dot grid behind a section, faded out at the edges. Put inside a position:relative parent. */
+---
+
+<div class="dotgrid" aria-hidden="true"></div>
+
+<style>
+  .dotgrid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 72%);
+    mask-image: radial-gradient(ellipse at center, #000 25%, transparent 72%);
+  }
+</style>

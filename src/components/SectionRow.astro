@@ -1,0 +1,37 @@
+---
+/** Two-column rhythm: mono label on the left, content on the right. Stacks on phones. */
+interface Props {
+  label: string;
+  id?: string;
+}
+const { label, id } = Astro.props;
+---
+
+<section class="row" aria-labelledby={id ? `${id}-label` : undefined} id={id}>
+  <h2 class="label" id={id ? `${id}-label` : undefined}>{label}</h2>
+  <div class="body"><slot /></div>
+</section>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    padding-block: 64px;
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    flex: 1 1 220px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .body {
+    flex: 3 1 560px;
+    min-width: 0;
+  }
+</style>

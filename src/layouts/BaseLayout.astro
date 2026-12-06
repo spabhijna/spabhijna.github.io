@@ -16,11 +16,13 @@ interface Props {
   heading?: string;
   /** One-line sentence under the heading. */
   lede?: string;
+  /** Skip the page padding and gap: the page lays out its own sections (About). */
+  flush?: boolean;
   /** No longer shown (kept so existing pages still build). */
   crumb?: string;
 }
 
-const { title, description = SITE.description, heading, lede, current: currentProp } = Astro.props;
+const { title, description = SITE.description, heading, lede, current: currentProp, flush = false } = Astro.props;
 const first = Astro.url.pathname.split('/')[1];
 const current: NavKey | undefined =
   currentProp ?? (first === '' ? 'about' : first === 'projects' ? 'work' : (['writing', 'work', 'research', 'misc'] as const).find((k) => k === first));
@@ -59,7 +61,7 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
     <a class="skip-link" href="#main">Skip to content</a>
     <Grain />
     <SiteHeader current={current} />
-    <main id="main" class="container">
+    <main id="main" class="container" class:list={{ flush }}>
       {
         heading && (
           <header class="page-head">
@@ -92,5 +94,9 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
     color: var(--muted);
     font-size: var(--text-lead);
     line-height: 1.5;
+  }
+  main.flush {
+    gap: 0;
+    padding-top: 0;
   }
 </style>

@@ -1,28 +1,153 @@
 ---
 import '../styles/prose.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RecruiterNote from '../components/RecruiterNote.astro';
-import FocusBlock from '../components/FocusBlock.astro';
-import ShortcutTiles from '../components/ShortcutTiles.astro';
+import StatusPill from '../components/StatusPill.astro';
+import Ticker from '../components/Ticker.astro';
+import SectionRow from '../components/SectionRow.astro';
+import PostList from '../components/PostList.astro';
+import TileLinks from '../components/TileLinks.astro';
+import FaqItem from '../components/FaqItem.astro';
+import DotGrid from '../components/DotGrid.astro';
 import { getEntry, render } from 'astro:content';
-import { SECTIONS } from '../config';
+import { SITE, SOCIALS, RESUME } from '../config';
+import { getPosts } from '../lib/posts';
 
-// Content: src/content/intro.md
-//   callout       -> the one-line lede under the heading
-//   recruiterNote -> the highlighted note
-//   body          -> the About paragraphs
-const entry = await getEntry('pages', 'intro');
-if (!entry) throw new Error('Missing src/content/intro.md');
-const { Content } = await render(entry);
-const { callout, recruiterNote } = entry.data;
+// Content: src/content/about.md (headline, lede, About paragraph)
+//          src/content/faq.md   (recruiter questions)
+const about = await getEntry('pages', 'about');
+const faq = await getEntry('pages', 'faq');
+if (!about || !faq) throw new Error('Missing src/content/about.md or faq.md');
+const { Content } = await render(about);
+const { headline = '[Hero headline]', lede = '[One-line lede]' } = about.data;
+const latest = (await getPosts()).slice(0, 3);
 ---
 
-<BaseLayout heading="Overview" lede={callout ?? SECTIONS[0].lede}>
-  {recruiterNote && <RecruiterNote text={recruiterNote} />}
-  <section aria-labelledby="about-title">
-    <h2 class="section-title" id="about-title">About</h2>
-    <div class="prose"><Content /></div>
+<BaseLayout flush>
+  <section class="hero">
+    <DotGrid />
+    <StatusPill />
+    <h1 class="hero-title">{headline}</h1>
+    <p class="lede">{lede}</p>
+    <ul class="plain-list buttons">
+      <li><a class="btn filled" href={RESUME.href}>{RESUME.label}</a></li>
+      <li><a class="btn" href={SOCIALS.github.href}>{SOCIALS.github.label}</a></li>
+      <li><a class="btn" href={SOCIALS.linkedin.href}>{SOCIALS.linkedin.label}</a></li>
+      <li><a class="btn" href={SOCIALS.medium.href}>{SOCIALS.medium.label}</a></li>
+    </ul>
   </section>
-  <FocusBlock />
-  <ShortcutTiles />
+
+  <Ticker />
+
+  <SectionRow label="About" id="about">
+    <div class="prose"><Content /></div>
+    <p class="email-line"><a class="btn filled" href={`mailto:${SITE.email}`}>Email me</a></p>
+  </SectionRow>
+
+  <SectionRow label="Latest writing" id="writing">
+    <PostList posts={latest} />
+    <p class="more"><a class="more-link" href="/writing/">All writing →</a></p>
+  </SectionRow>
+
+  <SectionRow label="Explore" id="explore">
+    <TileLinks />
+  </SectionRow>
+
+  <SectionRow label="Recruiter FAQ" id="faq">
+    <div class="faq">
+      {faq.data.items?.map((item) => <FaqItem q={item.q} a={item.a} />)}
+    </div>
+  </SectionRow>
+
+  <section class="closing">
+    <DotGrid />
+    <h2 class="closing-title">Let's talk</h2>
+    <p class="lede">[One line inviting people to get in touch]</p>
+    <p><a class="btn filled" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  </section>
 </BaseLayout>
+
+<style>
+  .hero,
+  .closing {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    padding-block: 96px 80px;
+  }
+  .hero-title {
+    max-width: 14ch;
+    font-size: var(--text-hero);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .lede {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .btn:hover {
+    text-decoration: none;
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .btn.filled {
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--fill-text);
+  }
+  .btn.filled:hover {
+    color: var(--fill-text);
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .email-line {
+    margin-top: 24px;
+  }
+  .more {
+    margin-top: 12px;
+  }
+  .more-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .faq {
+    border-top: 1px solid var(--line);
+  }
+  .closing {
+    border-top: 1px solid var(--line);
+    padding-block: 96px;
+  }
+  .closing-title {
+    font-size: var(--text-h1);
+    letter-spacing: -0.055em;
+    line-height: 1;
+  }
+</style>
