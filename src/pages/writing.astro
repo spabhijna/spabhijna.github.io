@@ -1,20 +1,43 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionTable from '../components/SectionTable.astro';
-import { SECTIONS } from '../config';
-import { getPosts, formatDate, sourceOf } from '../lib/posts';
+import SectionRow from '../components/SectionRow.astro';
+import PostList from '../components/PostList.astro';
+import { SECTIONS, SOCIALS } from '../config';
+import { getPosts, yearOf } from '../lib/posts';
 
 // Data: Medium feed via src/lib/posts.ts (cached in src/data/medium.json)
 const section = SECTIONS.find((s) => s.key === 'writing')!;
-const rows = (await getPosts()).map((p) => ({
-  name: p.title,
-  href: p.url,
-  second: formatDate(p.date),
-  mono: true,
-  value: sourceOf(p.url),
-}));
+const posts = await getPosts();
+
+// Group by year, newest year first (posts are already newest first).
+const byYear = new Map<string, typeof posts>();
+for (const p of posts) {
+  const y = yearOf(p.date);
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
 ---
 
 <BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
-  <SectionTable headers={['Title', 'Date', 'Source']} {rows} />
+  <div class="rows">
+    {
+      [...byYear].map(([year, list]) => (
+        <SectionRow label={year} id={`y${year.replace(/\W/g, '')}`}>
+          <PostList posts={list} />
+        </SectionRow>
+      ))
+    }
+    <div class="follow">
+      <a class="btn filled" href={SOCIALS.medium.href}>Follow on Medium</a>
+    </div>
+  </div>
 </BaseLayout>
+
+<style>
+  .rows {
+    margin-top: 16px;
+  }
+  .follow {
+    padding-block: 48px 0;
+    border-top: 1px solid var(--line);
+  }
+</style>

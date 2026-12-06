@@ -1,20 +1,26 @@
 {
-  "fetchedAt": "2026-12-06T05:12:11.616Z",
+  "fetchedAt": "2026-12-06T06:42:12.693Z",
   "posts": [
     {
       "title": "Our Dengue Forecast Said 80% Sure. It Was Right Half the Time.",
       "url": "https://medium.com/@abhijnasp1/our-dengue-forecast-said-80-sure-it-was-right-half-the-time-7553954ae01d",
-      "date": "2026-11-12T17:32:54.000Z"
+      "date": "2026-11-12T17:32:54.000Z",
+      "summary": "Our forecasting model was 80% sure. It was right about half the time.",
+      "readMinutes": 7
     },
     {
       "title": "Two-Layer Caching Saved My Recommendation Latency",
       "url": "https://levelup.gitconnected.com/two-layer-caching-saved-my-recommendation-latency-60ad9423efb6",
-      "date": "2026-04-12T10:30:05.000Z"
+      "date": "2026-04-12T10:30:05.000Z",
+      "summary": "“Why is the second request so fast?” I was staring at the Prometheus latency histogram when I realised the orchestrator wasn’t even touching the database — a per-user…",
+      "readMinutes": 7
     },
     {
       "title": "What I learned from normalising keystroke features",
       "url": "https://medium.com/@abhijnasp1/what-i-learned-from-normalising-keystroke-features-c1a801634130",
-      "date": "2026-03-29T18:07:28.000Z"
+      "date": "2026-03-29T18:07:28.000Z",
+      "summary": "Watching the model reject a user for typing slower after midnight made me realise: our normalisation wasn’t capturing what I expected.",
+      "readMinutes": 5
     }
   ]
 }
