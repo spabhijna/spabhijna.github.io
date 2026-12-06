@@ -32,17 +32,32 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     links: z.array(link).default([]),
     order: z.number(),
-    featured: z.boolean().default(false),
+    /** Shows the "Building now" tag on /work. */
+    building: z.boolean().default(false),
+    /** One or two sentences on what was hard. Shown on /work. */
+    hard: z.string().optional(),
   }),
 });
 
-/** One file per paper/entry in src/content/research/. */
+/**
+ * One file per paper in src/content/research/.
+ * `status: published` files become the paper card; `status: in-progress`
+ * files become rows in the "In progress" list (title and summary only).
+ */
 const research = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/research' }),
   schema: z.object({
     title: z.string(),
-    authors: z.array(z.string()),
-    venue: z.string(),
+    status: z.enum(['published', 'in-progress']).default('published'),
+    authors: z.array(z.string()).default([]),
+    venue: z.string().default(''),
+    /** Shows the "New" tag on the paper card. */
+    isNew: z.boolean().default(false),
+    abstract: z.string().optional(),
+    /** BibTeX (or any citation text), shown under "Cite". */
+    cite: z.string().optional(),
+    /** In-progress rows: one line on what it is. */
+    summary: z.string().optional(),
     links: z.array(link).default([]),
     order: z.number().default(0),
   }),

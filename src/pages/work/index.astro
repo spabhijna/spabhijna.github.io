@@ -1,21 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionTable from '../../components/SectionTable.astro';
+import ProjectEntry from '../../components/ProjectEntry.astro';
 import { getCollection } from 'astro:content';
 import { SECTIONS } from '../../config';
 
 // Content: src/content/projects/*.mdx (all projects, by `order`)
 const section = SECTIONS.find((s) => s.key === 'work')!;
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const rows = projects.map((p) => ({
-  name: p.data.title,
-  href: `/work/${p.id}/`,
-  sub: p.data.summary,
-  second: p.data.stack.join(', '),
-  value: p.data.year,
-}));
 ---
 
 <BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
-  <SectionTable headers={['Project', 'Stack', 'Year']} {rows} />
+  <div class="list">
+    {projects.map((p) => <ProjectEntry id={p.id} {...p.data} />)}
+  </div>
 </BaseLayout>
+
+<style>
+  .list {
+    margin-top: 16px;
+  }
+</style>

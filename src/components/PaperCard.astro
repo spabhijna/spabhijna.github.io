@@ -1,0 +1,110 @@
+---
+import { SITE } from '../config';
+
+/** The published paper: venue, "New" tag, title, abstract, co-authors, Paper / Code / Cite. */
+interface Props {
+  title: string;
+  venue: string;
+  authors: string[];
+  isNew?: boolean;
+  abstract?: string;
+  cite?: string;
+  links: { label: string; url: string }[];
+}
+const { title, venue, authors, isNew, abstract, cite, links } = Astro.props;
+const coauthors = authors.filter((a) => a !== SITE.name);
+---
+
+<article class="card">
+  <div class="top">
+    <p class="label venue">{venue}</p>
+    {isNew && <span class="tag">New</span>}
+  </div>
+  <h3 class="title">{title}</h3>
+  {abstract && <p class="abstract">{abstract}</p>}
+  {
+    coauthors.length > 0 && (
+      <p class="coauthors">
+        <span class="label">Co-authors</span>
+        {coauthors.join(', ')}
+      </p>
+    )
+  }
+  <ul class="plain-list actions">
+    {links.map((l) => <li><a class="btn" href={l.url}>{l.label}</a></li>)}
+  </ul>
+  {
+    cite && (
+      <details class="cite">
+        <summary class="btn">Cite</summary>
+        <pre>{cite}</pre>
+      </details>
+    )
+  }
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .venue {
+    margin: 0;
+  }
+  .title {
+    max-width: 30ch;
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .abstract {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--muted);
+  }
+  .coauthors {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+  .coauthors .label {
+    display: block;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cite summary {
+    display: inline-flex;
+    list-style: none;
+  }
+  .cite summary::-webkit-details-marker {
+    display: none;
+  }
+  .cite pre {
+    margin: 16px 0 0;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .cite[open] summary {
+    border-color: var(--accent);
+  }
+</style>

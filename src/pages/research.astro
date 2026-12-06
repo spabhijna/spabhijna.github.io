@@ -1,21 +1,68 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionTable from '../components/SectionTable.astro';
+import SectionRow from '../components/SectionRow.astro';
+import PaperCard from '../components/PaperCard.astro';
 import { getCollection } from 'astro:content';
 import { SECTIONS } from '../config';
 
-// Content: src/content/research/*.md. The row links to the entry's first link.
+// Content: src/content/research/*.md
+//   status: published   -> a paper card
+//   status: in-progress -> a row in the "In progress" list
 const section = SECTIONS.find((s) => s.key === 'research')!;
-const entries = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
-const rows = entries.map((e) => ({
-  name: e.data.title,
-  href: e.data.links[0]?.url,
-  sub: e.data.authors.join(', '),
-  second: e.data.venue,
-  value: e.data.links[0]?.label,
-}));
+const all = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const papers = all.filter((e) => e.data.status === 'published');
+const inProgress = all.filter((e) => e.data.status === 'in-progress');
 ---
 
 <BaseLayout title={section.label} description={section.lede} heading={section.label} lede={section.lede}>
-  <SectionTable headers={['Paper', 'Venue', 'Link']} {rows} />
+  <div class="rows">
+    <SectionRow label="Published" id="published">
+      <div class="papers">
+        {papers.map((p) => <PaperCard {...p.data} />)}
+        {papers.length === 0 && <p class="placeholder">[No published papers yet]</p>}
+      </div>
+    </SectionRow>
+    <SectionRow label="In progress" id="in-progress">
+      <ul class="plain-list list">
+        {
+          inProgress.map((e) => (
+            <li>
+              <h3>{e.data.title}</h3>
+              {e.data.summary && <p>{e.data.summary}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </SectionRow>
+  </div>
 </BaseLayout>
+
+<style>
+  .rows {
+    margin-top: 16px;
+  }
+  .papers {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .list li {
+    padding-block: 20px;
+  }
+  .list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .list li:first-child {
+    padding-top: 0;
+  }
+  h3 {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  p {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+</style>

@@ -3,6 +3,11 @@
   margin-top: 1em;
 }
 
+/* Keep reading lines a comfortable length on the 1240px page. */
+.prose > :is(p, ul, ol, blockquote, h2, h3) {
+  max-width: 72ch;
+}
+
 /* The four project-page headings (and any other ## heading). */
 .prose h2 {
   margin-top: 48px;

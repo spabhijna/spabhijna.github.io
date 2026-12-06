@@ -6,4 +6,7 @@ links:
   - label: "[Link]"
     url: "https://ieeexplore.ieee.org/document/11765336"
 order: 1
+isNew: true
+abstract: "[Abstract of the paper, two or three sentences]"
+cite: "[BibTeX entry for the paper]"
 ---

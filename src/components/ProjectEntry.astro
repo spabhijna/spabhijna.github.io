@@ -1,0 +1,140 @@
+---
+/** One project on /work: year, tag, name (links to the project page), details. */
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  year: string;
+  stack: string[];
+  hard?: string;
+  building?: boolean;
+  links: { label: string; url: string }[];
+}
+const { id, title, summary, year, stack, hard, building, links } = Astro.props;
+---
+
+<article class="entry">
+  <div class="side">
+    <p class="label year">{year}</p>
+    {building && <span class="tag">Building now</span>}
+  </div>
+  <div class="main">
+    <h2 class="name">
+      <a class="name-link" href={`/work/${id}/`}>
+        {title}<span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </h2>
+    <p class="summary">{summary}</p>
+    {
+      hard && (
+        <div class="hard">
+          <p class="label">What was hard</p>
+          <p>{hard}</p>
+        </div>
+      )
+    }
+    <ul class="plain-list stack" aria-label="Stack">
+      {stack.map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    {
+      links.length > 0 && (
+        <ul class="plain-list links">
+          {links.map((l) => <li><a class="btn" href={l.url}>{l.label}</a></li>)}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .entry {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    padding-block: 56px;
+    border-top: 1px solid var(--line);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 220px;
+  }
+  .year {
+    margin: 0;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 3 1 560px;
+    min-width: 0;
+  }
+  .name {
+    font-size: 36px;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  /* The whole entry is the click target for the project page. */
+  .name-link {
+    color: var(--text);
+  }
+  .name-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .name-link:hover {
+    text-decoration: none;
+    color: var(--text);
+  }
+  .name-link:focus-visible {
+    outline: none;
+  }
+  .name-link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .arrow {
+    margin-left: 12px;
+    color: var(--muted);
+  }
+  .entry:hover .arrow {
+    color: var(--accent);
+  }
+  .summary {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 19px;
+  }
+  .hard p:last-child {
+    margin: 6px 0 0;
+    max-width: 62ch;
+    color: var(--muted);
+  }
+  .hard .label {
+    margin: 0;
+  }
+  .stack,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--muted);
+  }
+  /* Links sit above the overlay so they stay clickable. */
+  .links {
+    position: relative;
+    z-index: 1;
+  }
+</style>

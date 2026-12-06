@@ -134,6 +134,52 @@ section[id] {
   color: var(--muted);
 }
 
+/* Pill buttons: outline by default, .filled for the main action. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover {
+  text-decoration: none;
+  color: var(--text);
+  border-color: var(--accent);
+}
+.btn.filled {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--fill-text);
+}
+.btn.filled:hover {
+  color: var(--fill-text);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Small filled pill: "New", "Building now". */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--fill-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* A link that is at least 44px tall, for lists of links. */
 .tap-link {
   display: inline-block;

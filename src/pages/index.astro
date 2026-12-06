@@ -96,32 +96,6 @@ const latest = (await getPosts()).slice(0, 3);
     flex-wrap: wrap;
     gap: 12px;
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding-inline: 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .btn:hover {
-    text-decoration: none;
-    color: var(--text);
-    border-color: var(--accent);
-  }
-  .btn.filled {
-    background: var(--fill);
-    border-color: var(--fill);
-    color: var(--fill-text);
-  }
-  .btn.filled:hover {
-    color: var(--fill-text);
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
   .email-line {
     margin-top: 24px;
   }
